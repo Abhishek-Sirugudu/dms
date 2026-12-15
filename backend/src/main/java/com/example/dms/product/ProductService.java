@@ -53,7 +53,7 @@ public class ProductService {
         );
 
         auditService.log("PRODUCT_CREATED", "Product", savedProduct.getId(), savedProduct.getName());
-        return toResponse(savedProduct, true);
+        return toResponse(savedProduct, canViewCost());
     }
 
     @Transactional
@@ -68,7 +68,7 @@ public class ProductService {
 
         Product updatedProduct = productRepository.save(product);
         auditService.log("PRODUCT_UPDATED", "Product", updatedProduct.getId(), updatedProduct.getName());
-        return toResponse(updatedProduct, true);
+        return toResponse(updatedProduct, canViewCost());
     }
 
     @Transactional
@@ -79,7 +79,7 @@ public class ProductService {
             product.setActive(false);
             auditService.log("PRODUCT_DEACTIVATED", "Product", product.getId(), product.getName());
         }
-        return toResponse(product, true);
+        return toResponse(product, canViewCost());
     }
 
     @Transactional
@@ -90,7 +90,7 @@ public class ProductService {
             product.setActive(true);
             auditService.log("PRODUCT_REACTIVATED", "Product", product.getId(), product.getName());
         }
-        return toResponse(product, true);
+        return toResponse(product, canViewCost());
     }
 
     @Transactional(readOnly = true)
