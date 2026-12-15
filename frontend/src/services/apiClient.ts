@@ -30,11 +30,20 @@ apiClient.interceptors.request.use((config) => {
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     if (error?.response?.status === 401) {
       localStorage.removeItem(AUTH_STORAGE_KEY);
       if (!window.location.pathname.startsWith('/login')) {
         window.location.assign('/login');
+      }
+    }
+
+    if (error?.response?.data instanceof Blob) {
+      try {
+        const text = await error.response.data.text();
+        error.response.data = JSON.parse(text);
+      } catch {
+        // Keep original Blob when the error payload is not JSON.
       }
     }
 
