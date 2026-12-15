@@ -58,15 +58,16 @@ export function CustomerDetailPage() {
   const { customerId } = useParams();
   const navigate = useNavigate();
   const numericCustomerId = Number(customerId);
-  const customerQuery = useCustomer(numericCustomerId);
+  const hasValidCustomerId = Number.isInteger(numericCustomerId) && numericCustomerId > 0;
+  const customerQuery = useCustomer(numericCustomerId, { enabled: hasValidCustomerId });
   const salesOrdersQuery = useSalesOrders({
     customerId: numericCustomerId,
-    enabled: canViewOrders && Number.isFinite(numericCustomerId),
+    enabled: canViewOrders && hasValidCustomerId,
   });
   const deactivateCustomer = useDeactivateCustomer();
   const reactivateCustomer = useReactivateCustomer();
   const debtStatementQuery = useCustomerDebtStatement(numericCustomerId, {
-    enabled: canViewDebt && Number.isFinite(numericCustomerId),
+    enabled: canViewDebt && hasValidCustomerId,
   });
 
   const customer = customerQuery.data;

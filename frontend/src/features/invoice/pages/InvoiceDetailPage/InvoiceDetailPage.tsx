@@ -18,11 +18,12 @@ import styles from './InvoiceDetailPage.module.css';
 export function InvoiceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const invoiceId = Number(id);
+  const hasValidInvoiceId = Number.isInteger(invoiceId) && invoiceId > 0;
   const { user } = useAuth();
   const { i18n, t } = useTranslation();
   const { message } = App.useApp();
   const navigate = useNavigate();
-  const invoiceQuery = useInvoice(Number.isFinite(invoiceId) ? invoiceId : undefined);
+  const invoiceQuery = useInvoice(hasValidInvoiceId ? invoiceId : undefined);
   const issueMutation = useIssueInvoice();
   const invoice = invoiceQuery.data;
   const canIssue = hasPermission(user, PERMISSIONS.INVOICE_ISSUE);
