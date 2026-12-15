@@ -13,6 +13,8 @@ public class HelpRateLimiter {
 
     private static final int MAX_REQUESTS = 12;
 
+    private static final int CLEANUP_THRESHOLD = 1000;
+
     private static final Duration WINDOW = Duration.ofMinutes(1);
 
     private final Map<String, RequestWindow> windows = new ConcurrentHashMap<>();
@@ -20,6 +22,10 @@ public class HelpRateLimiter {
     public void checkAllowed() {
         String key = TenantContext.tenantRequired() + ":" + TenantContext.userOrZero();
         Instant now = Instant.now();
+
+        if (windows.size() > CLEANUP_THRESHOLD) {
+            windows.entrySet().removeIf(entry -> entry.getValue().expiresAt().isBefore(now));
+        }
 
         windows.compute(key, (ignored, currentWindow) -> {
             if (currentWindow == null || currentWindow.expiresAt().isBefore(now)) {
