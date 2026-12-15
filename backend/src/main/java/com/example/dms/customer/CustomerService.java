@@ -218,14 +218,21 @@ public class CustomerService {
     }
 
     private void applyCustomerRequest(Customer customer, CustomerRequest request) {
-        customer.setName(request.name());
-        customer.setPhone(request.phone());
-        customer.setAddress(request.address());
+        customer.setName(request.name().trim());
+        customer.setPhone(normalizeOptional(request.phone()));
+        customer.setAddress(normalizeOptional(request.address()));
         customer.setCreditLimit(
             request.creditLimit() == null ? BigDecimal.ZERO : request.creditLimit()
         );
         customer.setPaymentTermDays(
             request.paymentTermDays() == null ? 0 : request.paymentTermDays()
         );
+    }
+
+    private String normalizeOptional(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 }

@@ -301,6 +301,9 @@ public class SalesOrderService {
         Long tenantId,
         Customer customer
     ) {
+        int paymentTermDays = customer.getPaymentTermDays() == null
+            ? 0
+            : Math.max(customer.getPaymentTermDays(), 0);
         return CustomerDebtTransaction.builder()
             .tenantId(tenantId)
             .customerId(customer.getId())
@@ -309,7 +312,7 @@ public class SalesOrderService {
             .direction(DEBT_DIRECTION_INCREASE)
             .amount(salesOrder.getDebtAmount())
             .remainingAmount(salesOrder.getDebtAmount())
-            .dueDate(businessTimeProvider.today().plusDays(customer.getPaymentTermDays()))
+            .dueDate(businessTimeProvider.today().plusDays(paymentTermDays))
             .note(salesOrder.getCode())
             .createdBy(TenantContext.userOrZero())
             .build();
