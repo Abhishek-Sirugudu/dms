@@ -1,0 +1,22 @@
+.shell {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--color-page-background);
+  font-family: var(--font-family-base);
+}
+
+@media (max-width: 1023px) {
+  .shell {
+    grid-template-columns: minmax(0, 55%) minmax(0, 45%);
+  }
+}
+
+@media (max-width: 767px) {
+  .shell {
+    display: block;
+    min-height: 100vh;
+    overflow: auto;
+  }
+}

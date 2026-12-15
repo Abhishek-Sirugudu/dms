@@ -1,0 +1,10 @@
+.card {
+  min-height: 238px;
+}
+
+.empty {
+  min-height: 128px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

@@ -1,0 +1,12 @@
+.page {
+  width: 100%;
+}
+
+.contentStack {
+  display: grid;
+  gap: 20px;
+}
+
+.contentStack > :global(.ant-row) {
+  align-items: stretch;
+}

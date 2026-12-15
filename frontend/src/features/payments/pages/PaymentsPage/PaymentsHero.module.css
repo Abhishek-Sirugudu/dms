@@ -1,0 +1,202 @@
+.heroRow {
+  display: grid;
+  grid-template-columns: minmax(380px, 0.92fr) minmax(0, 1.08fr);
+  gap: 0;
+  margin-bottom: 22px;
+  overflow: hidden;
+  border-top: 1px solid rgba(112, 105, 232, 0.16);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: linear-gradient(90deg, rgba(112, 105, 232, 0.035), #ffffff 38%, #ffffff 100%);
+}
+
+.heroCard,
+.topDebtorsCard {
+  min-width: 0;
+  background: transparent;
+}
+
+.heroCard {
+  position: relative;
+  padding: 20px 22px;
+  border-right: 1px solid var(--color-border-subtle);
+}
+
+.heroHeading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 14px;
+}
+
+.heroIcon {
+  width: 30px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-right: 2px solid rgba(112, 105, 232, 0.42);
+  color: var(--color-primary-dark);
+  font-size: 18px;
+}
+
+.heroHeading > div:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.heroEyebrow {
+  color: var(--color-text-secondary);
+  font-size: 11.8px;
+  font-weight: var(--font-weight-label);
+  line-height: 18px;
+}
+
+.heroAmount {
+  overflow: hidden;
+  color: var(--color-text-value);
+  font-size: 27px;
+  font-weight: 670;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.032em;
+  line-height: 32px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heroMiniStats {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.miniStat {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px 7px 0;
+}
+
+.miniStat + .miniStat {
+  padding-left: 14px;
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.miniIcon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+}
+
+.miniIcon.danger { color: var(--color-danger); }
+.miniIcon.success { color: var(--color-success); }
+.miniIcon.brand { color: var(--color-primary-dark); }
+
+.miniStat > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.miniStat strong {
+  overflow: hidden;
+  color: var(--color-text-strong);
+  font-size: 12.8px;
+  font-weight: 620;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.miniStat span:not(.miniIcon) {
+  color: var(--color-text-tertiary);
+  font-size: 10.4px;
+  line-height: 15px;
+}
+
+.topDebtorsCard {
+  padding: 20px 22px;
+}
+
+.topDebtorsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.topDebtorsHeader span:first-child {
+  color: var(--color-text-heading);
+  font-size: 14px;
+  font-weight: 610;
+}
+
+.topDebtorsCount {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  font-weight: 560;
+}
+
+.barList { display: flex; flex-direction: column; gap: 11px; }
+.barRow { display: flex; flex-direction: column; gap: 5px; }
+.barMeta { display: flex; align-items: center; gap: 8px; }
+
+.barRank {
+  width: 20px;
+  flex-shrink: 0;
+  color: var(--color-text-tertiary);
+  font-size: 10.5px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.barName {
+  overflow: hidden;
+  flex: 1;
+  color: var(--color-text-primary);
+  font-size: 12.5px;
+  font-weight: 540;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barAmt {
+  color: var(--color-danger);
+  font-size: 12px;
+  font-weight: 610;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.barTrack {
+  overflow: hidden;
+  height: 3px;
+  background: var(--color-surface-soft);
+}
+.barFill { height: 100%; opacity: .66; }
+.barEmpty { padding: 26px 0; color: var(--color-text-muted); font-size: 12.5px; text-align: center; }
+
+@media (max-width: 1000px) {
+  .heroRow { grid-template-columns: 1fr; }
+  .heroCard { border-right: 0; border-bottom: 1px solid var(--color-border-subtle); }
+}
+
+@media (max-width: 640px) {
+  .heroCard,
+  .topDebtorsCard { padding: 18px; }
+  .heroMiniStats { grid-template-columns: 1fr; }
+  .miniStat + .miniStat { padding-left: 0; border-top: 1px solid var(--color-border-subtle); border-left: 0; }
+}

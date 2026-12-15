@@ -1,0 +1,68 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: dms-lite
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/dms_lite}
+    username: ${SPRING_DATASOURCE_USERNAME:dms}
+    password: ${SPRING_DATASOURCE_PASSWORD:dms}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  cache:
+    type: simple
+  data:
+    redis:
+      repositories:
+        enabled: false
+      host: ${SPRING_REDIS_HOST:localhost}
+      port: ${SPRING_REDIS_PORT:6379}
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
+
+management:
+  # Optional infrastructure is disabled in the base profile.
+  # Profiles that enable Redis/RabbitMQ must also re-enable their health indicators.
+  health:
+    redis:
+      enabled: false
+    rabbit:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+app:
+  business-zone: ${APP_BUSINESS_ZONE:Asia/Ho_Chi_Minh}
+  demo:
+    enabled: ${APP_DEMO_ENABLED:false}
+    password: ${APP_DEMO_PASSWORD:Demo@2026}
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  ai:
+    gemini:
+      enabled: ${GEMINI_ENABLED:true}
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-3.6-flash}
+      max-output-tokens: ${GEMINI_MAX_OUTPUT_TOKENS:900}
+  jwt:
+    secret: ${APP_JWT_SECRET:dms-lite-secret-key-must-be-at-least-32-characters}
+    minutes: ${APP_JWT_MINUTES:180}
+  queue:
+    notifications: ${APP_NOTIFICATION_QUEUE:dms.notifications}
+  messaging:
+    rabbitmq:
+      enabled: false

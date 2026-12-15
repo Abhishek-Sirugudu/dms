@@ -1,0 +1,131 @@
+.card {
+  position: relative;
+  display: flex;
+  min-height: 118px;
+  flex-direction: column;
+  gap: 5px;
+  padding: 17px 18px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-section);
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--transition-default), box-shadow var(--transition-default), transform var(--transition-default);
+}
+
+.card::before {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent, var(--color-primary));
+  opacity: 0.76;
+  content: "";
+}
+
+.card:hover {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
+}
+
+.dashboardCard {
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.icon,
+.microVisualBox {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+
+.icon {
+  background: var(--icon-bg, var(--color-primary-light));
+  color: var(--accent, var(--color-primary));
+  font-size: 15px;
+}
+
+.microVisualBox {
+  border: 1px solid color-mix(in srgb, var(--accent, var(--color-primary)) 16%, transparent);
+  background: color-mix(in srgb, var(--icon-bg, var(--color-primary-light)) 72%, #ffffff 28%);
+  color: var(--accent, var(--color-primary));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.title {
+  color: #58667f;
+  font-size: 12.4px;
+  font-weight: 590;
+  line-height: 17px;
+}
+
+.value {
+  margin-top: 2px;
+  color: var(--accent, var(--color-text-value));
+  font-size: 23px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 3px;
+}
+
+.noteRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.note,
+.trendLabel {
+  color: #8190a7;
+  font-size: 11.8px;
+  font-weight: 480;
+  line-height: 17px;
+}
+
+.indicatorPill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--accent, var(--color-primary)) 14%, transparent);
+  border-radius: 8px;
+  color: color-mix(in srgb, var(--accent, var(--color-primary)) 76%, #3b4a68 24%);
+  background: color-mix(in srgb, var(--card-tint, rgba(111, 104, 232, 0.08)) 48%, #ffffff 52%);
+  font-size: 10.8px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.trendUp,
+.trendDown {
+  font-size: 11.7px;
+  font-weight: 600;
+}
+
+.trendUp {
+  color: var(--color-success);
+}
+
+.trendDown {
+  color: var(--color-danger);
+}

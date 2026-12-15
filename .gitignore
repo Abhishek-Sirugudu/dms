@@ -1,0 +1,90 @@
+# Node dependencies / build / cache
+frontend/node_modules/
+frontend/dist/
+frontend/.vite
+frontend/.cache
+frontend/coverage
+node_modules/
+dist/
+coverage/
+.vite/
+.cache/
+*.tsbuildinfo
+
+# Java / Maven build output
+backend/target/
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDE / editor
+.idea/
+.vscode/*
+!.vscode/settings.json
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs / cache / temp
+*.log
+logs/
+*.tmp
+*.temp
+*.pid
+*.hprof
+hs_err_pid*
+replay_pid*
+*.bak
+*.backup
+*.orig
+*~
+.runtime-*
+runtime-auth.html
+browser-test-*
+screenshots/
+*.screenshot.png
+*.tmp.zip
+*-backup.zip
+*.dump
+*.sql.gz
+*.sql.bak
+
+# Secrets / env
+.env
+.env.*
+!.env.example
+application-secret.yml
+application-local-secret.yml
+backend/src/main/resources/application-secret.yml
+backend/src/main/resources/application-local-secret.yml
+
+# Machine-specific Spring profiles/overrides with secrets
+backend/src/main/resources/application-prod.yml
+backend/src/main/resources/application-*.local.yml
+
+# Private keys / certificates
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# Cloud/service credentials
+credentials.json
+service-account.json
+*-credentials.json
+*-service-account.json
+
+# Database backups
+backups/
+db-backups/
+*.backup.sql
+*.dump.sql
+database*.sql
+db-backup*.sql
+/run-local.env.bat

@@ -1,0 +1,178 @@
+.scoreboard {
+  margin-bottom: 22px;
+}
+
+.catalogPulse {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(230px, 0.82fr) minmax(0, 2.18fr);
+  min-height: 132px;
+  overflow: hidden;
+  border-top: 1px solid rgba(112, 105, 232, 0.16);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background:
+    linear-gradient(90deg, rgba(112, 105, 232, 0.08) 0%, rgba(112, 105, 232, 0.03) 24%, rgba(255, 255, 255, 0.98) 52%, #ffffff 100%);
+}
+
+.catalogPulse::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #6f68e8 0%, #8a84ee 100%);
+  content: '';
+}
+
+.featureMetric {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 18px 28px 18px 24px;
+}
+
+.featureKicker,
+.metricLabel,
+.metricSecondary {
+  color: var(--color-text-secondary);
+}
+
+.featureKicker {
+  font-size: 12px;
+  font-weight: 620;
+}
+
+.featureValue {
+  margin-top: 2px;
+  color: #554bd1;
+  font-size: 34px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.featureSecondary {
+  margin-top: 4px;
+  font-size: 11.6px;
+  line-height: 1.5;
+}
+
+.catalogScale {
+  display: flex;
+  width: min(190px, 100%);
+  height: 5px;
+  gap: 3px;
+  margin-top: 10px;
+}
+
+.catalogScale span {
+  display: block;
+  min-width: 4px;
+  border-radius: 3px;
+}
+
+.scaleActive {
+  background: #6f68e8;
+}
+
+.scaleInactive {
+  background: #d8d8e8;
+}
+
+.metricRail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.metricLane {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 10px;
+  align-content: center;
+  min-width: 0;
+  padding: 18px 20px;
+}
+
+.metricLane + .metricLane {
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.metricIndex {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2px;
+  color: rgba(86, 80, 204, 0.62);
+  font-size: 10px;
+  font-weight: 760;
+  letter-spacing: 0.08em;
+}
+
+.metricIndex::after {
+  width: 1px;
+  height: 30px;
+  margin-left: 8px;
+  background: rgba(112, 105, 232, 0.18);
+  content: '';
+}
+
+.metricCopy {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.metricLabel {
+  font-size: 11.8px;
+  font-weight: 560;
+  line-height: 1.45;
+}
+
+.metricValue {
+  overflow: hidden;
+  color: #35415a;
+  font-size: 22px;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.18;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metricWarning {
+  color: #a66d19;
+}
+
+.metricSecondary {
+  font-size: 11.2px;
+  line-height: 1.45;
+}
+
+@media (max-width: 1100px) {
+  .catalogPulse {
+    grid-template-columns: 1fr;
+  }
+
+  .metricRail {
+    border-top: 1px solid var(--color-border-subtle);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .metricRail {
+    grid-template-columns: 1fr;
+  }
+
+  .metricLane + .metricLane {
+    border-top: 1px solid var(--color-border-subtle);
+    border-left: 0;
+  }
+}

@@ -1,0 +1,33 @@
+.tag {
+  margin: 0;
+  padding: 2px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.current {
+  border-color: var(--color-success-border);
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.dueSoon {
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+}
+
+.dueToday {
+  border-color: var(--color-warning-border);
+  background: #f9eee1;
+  color: #9a5c25;
+}
+
+.overdue {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+}

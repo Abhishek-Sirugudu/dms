@@ -1,0 +1,122 @@
+.tableCard :global(.ant-card-body) {
+  padding-top: 16px !important;
+}
+
+.tableCard :global(.ant-table-thead > tr > th) {
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.tableCard :global(.ant-table-tbody > tr > td) {
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
+  vertical-align: middle;
+}
+
+.toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.filterControls {
+  min-width: 0;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.search {
+  width: min(300px, 100%);
+}
+
+.filter {
+  width: 170px;
+}
+
+.customerCell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.customerCell :global(.ant-avatar) {
+  flex: 0 0 auto;
+  background: var(--color-primary) !important;
+  color: var(--color-card-background);
+  font-size: 11px;
+  font-weight: 650;
+  box-shadow: none;
+}
+
+.customerCell > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.debtOutstanding {
+  color: var(--color-danger);
+  font-weight: 650;
+}
+
+.debtClear {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.creditUsage {
+  min-width: 180px;
+}
+
+.creditUsage > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: var(--font-size-meta);
+}
+
+.creditUsage > div span:last-child {
+  color: var(--color-text-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rowActions {
+  min-width: 108px;
+}
+
+.rowActions :global(.ant-btn) {
+  width: 32px;
+  height: 32px;
+}
+
+.creditWarningRow > :global(.ant-table-cell) {
+  background: rgba(173, 124, 66, 0.045) !important;
+}
+
+.creditWarningRow:hover > :global(.ant-table-cell) {
+  background: rgba(173, 124, 66, 0.07) !important;
+}
+
+@media (max-width: 760px) {
+  .toolbar {
+    flex-direction: column;
+  }
+
+  .filterControls,
+  .search,
+  .filter,
+  .toolbar > :global(.ant-btn) {
+    width: 100%;
+  }
+}

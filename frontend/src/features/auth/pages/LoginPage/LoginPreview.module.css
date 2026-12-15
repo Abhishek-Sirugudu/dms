@@ -1,0 +1,77 @@
+.productPreview {
+  overflow: hidden;
+  border: 1px solid rgba(108, 99, 255, 0.16);
+  border-radius: 16px;
+  background: rgba(255, 254, 252, 0.92);
+  box-shadow: 0 18px 44px rgba(52, 50, 43, 0.10);
+  backdrop-filter: blur(10px);
+}
+
+.previewTopbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 50px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: rgba(255, 254, 252, 0.92);
+}
+
+.previewLogo {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--color-card-background);
+  background: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.previewLine { width: 90px; height: 7px; border-radius: 999px; background: var(--color-border); }
+.previewAvatar { width: 28px; height: 28px; margin-left: auto; border: 3px solid var(--color-primary-light); border-radius: 50%; background: var(--color-primary-mid); }
+.previewBody { display: grid; grid-template-columns: 78px minmax(0, 1fr); height: 300px; }
+
+.previewSidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 12px;
+  border-right: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-muted);
+}
+.previewSidebar span { width: 100%; height: 7px; border-radius: 999px; background: var(--color-border); }
+.previewSidebar .previewNavActive { height: 24px; border: 1px solid var(--color-primary-mid); border-radius: 8px; background: var(--color-primary-light); }
+
+.previewWorkspace { display: grid; grid-template-rows: auto auto 1fr auto; min-width: 0; gap: 10px; padding: 18px; background: rgba(255, 255, 255, 0.58); }
+.previewHeading, .previewMetrics, .previewAnalytics, .previewTable { display: grid; }
+.previewHeading { display: flex; align-items: center; justify-content: space-between; }
+.previewHeading span:first-child { width: 110px; height: 9px; border-radius: 999px; background: var(--color-text-secondary); opacity: 0.72; }
+.previewHeading span:last-child { width: 54px; height: 20px; border-radius: 7px; background: var(--color-primary-light); }
+
+.previewMetrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.previewMetrics > div { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--color-border-subtle); border-radius: 9px; background: var(--color-card-background); }
+.previewMetrics span { overflow: hidden; color: var(--color-text-muted); font-size: 7px; font-style: normal; font-weight: 700; line-height: 1; letter-spacing: 0.03em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.previewMetrics i { width: 55%; height: 8px; border-radius: 999px; background: var(--color-border); }
+
+.previewAnalytics { grid-template-columns: 1.5fr 1fr; min-height: 0; gap: 8px; }
+.previewChart, .previewStatus, .previewTable { border: 1px solid var(--color-border-subtle); border-radius: 9px; background: var(--color-card-background); }
+.previewChart { display: flex; align-items: flex-end; justify-content: space-around; gap: 5px; padding: 16px 12px 12px; }
+.previewChart span { width: 13%; border-radius: 4px 4px 2px 2px; background: var(--color-primary-mid); opacity: 0.52; }
+.previewChart span:nth-child(1) { height: 32%; }
+.previewChart span:nth-child(2) { height: 55%; }
+.previewChart span:nth-child(3) { height: 42%; }
+.previewChart span:nth-child(4) { height: 76%; background: var(--color-primary); opacity: 0.88; }
+.previewChart span:nth-child(5) { height: 60%; }
+.previewChart span:nth-child(6) { height: 88%; background: var(--color-accent-warm); opacity: 0.82; }
+.previewStatus { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 12px; }
+.previewStatus div { width: 62px; height: 62px; border: 10px solid var(--color-primary-light); border-right-color: var(--color-primary); border-bottom-color: var(--color-primary); border-radius: 50%; }
+.previewStatus span { width: 70%; height: 5px; border-radius: 999px; background: var(--color-border); }
+.previewTable { grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 10px; }
+.previewTable span { height: 6px; border-radius: 999px; background: var(--color-border); }
+
+@media (max-width: 1023px) {
+  .previewBody { grid-template-columns: 64px minmax(0, 1fr); }
+  .previewWorkspace { padding: 14px; }
+}

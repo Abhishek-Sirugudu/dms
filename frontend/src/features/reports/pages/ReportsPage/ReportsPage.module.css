@@ -1,0 +1,266 @@
+.page { width: 100%; }
+
+.reportContent { display: grid; gap: 0; }
+
+/* Tabs */
+.reportTabs :global(.ant-tabs-nav) {
+  margin-bottom: 0;
+  padding: 0 2px;
+}
+
+.reportTabs :global(.ant-tabs-nav::before) {
+  border-bottom-color: var(--color-border-subtle) !important;
+}
+
+.reportTabs :global(.ant-tabs-tab) {
+  padding: 12px 6px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.reportTabs :global(.ant-tabs-tab + .ant-tabs-tab) {
+  margin-left: 24px;
+}
+
+.reportTabs :global(.ant-tabs-content-holder) {
+  padding-top: 22px;
+}
+
+.tabLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tabContent { display: grid; gap: 20px; }
+
+/* Stat strip */
+.statStrip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-top: 1px solid rgba(112, 105, 232, 0.16);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: linear-gradient(90deg, rgba(112, 105, 232, 0.025), #ffffff 28%, #ffffff 100%);
+  overflow: hidden;
+}
+
+.statStripItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 19px 22px;
+  border-right: 1px solid var(--color-border-subtle);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.statStripItem:last-child { border-right: none; }
+
+.statStripItem:hover { background: #fbfcff; }
+
+.statStripIcon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.statStripItem:hover .statStripIcon { transform: none; }
+
+.statStripVal {
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--color-text-value);
+  line-height: 1.1;
+  letter-spacing: -0.4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.statStripLbl {
+  font-size: 11.2px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  margin-top: 2px;
+}
+
+/* Chart grid */
+.chartGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.85fr);
+  align-items: stretch;
+  gap: 16px;
+}
+
+/* Debt bar list */
+.debtBarList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.debtBarRow { display: flex; flex-direction: column; gap: 5px; }
+
+.debtBarMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.debtBarRank {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.debtBarName {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.debtBarTerm {
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.debtBarAmt {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-danger);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.debtBarTrack {
+  height: 7px;
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.debtBarFill {
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 0.7s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* Credit usage */
+.creditUsage {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.creditUsage :global(.ant-tag) {
+  min-width: 54px;
+  margin: 0;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .chartGrid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  .statStrip { grid-template-columns: repeat(2, 1fr); }
+  .statStripItem:nth-child(2) { border-right: none; }
+  .statStripItem:nth-child(1),
+  .statStripItem:nth-child(2) { border-bottom: 1px solid var(--color-border-subtle); }
+}
+
+@media (max-width: 560px) {
+  .statStrip { grid-template-columns: 1fr; }
+  .statStripItem { border-right: none !important; border-bottom: 1px solid var(--color-border-subtle); }
+  .statStripItem:last-child { border-bottom: none; }
+}
+
+
+/* Sales collection report */
+.collectionProgress {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) 42px;
+  align-items: center;
+  gap: 8px;
+  min-width: 150px;
+}
+
+.collectionProgress > span {
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.reportOrderDetail {
+  display: grid;
+  gap: 16px;
+}
+
+.collectionProgressDetail {
+  max-width: 320px;
+}
+
+.salesTableFilters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.salesSearch {
+  width: min(300px, 100%);
+}
+
+.salesFilter {
+  min-width: 150px;
+}
+
+.salesCustomerFilter {
+  min-width: 210px;
+}
+
+.collectionFilterMenu {
+  display: grid;
+  min-width: 220px;
+  gap: 10px;
+}
+
+.collectionFilterGroup {
+  display: grid;
+  gap: 8px;
+}
+
+.salesFilterChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}

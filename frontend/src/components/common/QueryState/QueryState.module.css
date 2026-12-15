@@ -1,0 +1,50 @@
+.stateBlock {
+  min-height: 200px;
+  padding: var(--spacing-xl);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 16px;
+  background: var(--color-card-background);
+  box-shadow: 0 1px 4px rgba(88,72,142,0.055);
+}
+
+.feedbackBlock,
+.emptyBlock {
+  padding: var(--spacing-xl);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 16px;
+  background: var(--color-card-background);
+  box-shadow: 0 1px 4px rgba(88,72,142,0.055);
+}
+
+.feedbackBlock :global(.ant-alert) {
+  border-radius: 12px;
+}
+
+.emptyBlock :global(.ant-empty) {
+  margin: var(--spacing-lg) 0;
+}
+
+.emptyContent {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.emptyContent strong {
+  color: var(--color-text-primary);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.emptyContent span {
+  max-width: 440px;
+  color: var(--color-text-secondary);
+  font-size: 13.5px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.emptyAction {
+  margin-top: var(--spacing-sm);
+}

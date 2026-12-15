@@ -1,0 +1,321 @@
+.page { width: 100%; }
+
+/* ══════════════════════════════════════════
+   OVERVIEW STRIP
+   ══════════════════════════════════════════ */
+.overviewStrip {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid rgba(112, 105, 232, 0.16);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: linear-gradient(90deg, rgba(112, 105, 232, 0.035), #ffffff 32%, #ffffff 100%);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.stripDivider {
+  width: 1px;
+  background: var(--color-border-subtle);
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+/* Hero zone */
+.stripHero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+  background: var(--color-surface-muted);
+  flex-shrink: 0;
+  min-width: 200px;
+}
+
+.stripHeroIcon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-right: 2px solid rgba(112, 105, 232, 0.38);
+  color: var(--color-primary);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.stripHeroBig {
+  font-size: 28px;
+  font-weight: 650;
+  color: var(--color-text-primary);
+  line-height: 1;
+  letter-spacing: -0.4px;
+}
+
+.stripHeroLbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  margin-top: 5px;
+}
+
+/* Actor leaderboard */
+.stripActors {
+  flex: 1.5;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stripSectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--color-text-muted);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  margin-bottom: 2px;
+}
+
+.actorList { display: flex; flex-direction: column; gap: 7px; }
+
+.actorRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actorAvatar {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--color-card-background);
+  font-size: 10px;
+  font-weight: 650;
+  flex-shrink: 0;
+}
+
+.actorName {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  width: 72px;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actorBar {
+  flex: 1;
+  height: 5px;
+  border-radius: 6px;
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.actorBarFill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.7s cubic-bezier(0.4,0,0.2,1);
+}
+
+.actorCount {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--color-text-secondary);
+  width: 28px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Entity chips */
+.stripEntities {
+  flex: 1;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.entityChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.entityChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font: inherit;
+  transition: all 0.2s ease;
+}
+
+.entityChip:hover {
+  border-color: var(--color-primary-mid);
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.entityChipActive {
+  border-color: var(--color-primary) !important;
+  background: var(--color-primary-light) !important;
+  color: var(--color-primary) !important;
+}
+
+.entityChipCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 10px;
+  font-weight: 650;
+  padding: 0 5px;
+}
+
+.entityChipActive .entityChipCount {
+  background: var(--color-primary);
+  color: var(--color-card-background);
+}
+
+.emptyNote {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* ══════════════════════════════════════════
+   AUDIT CARD
+   ══════════════════════════════════════════ */
+.auditCard :global(.ant-card-body) { padding-top: 16px !important; }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filters {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter     { width: 172px; }
+.dateFilter { width: 250px; }
+
+/* Table cells */
+.actorCell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actorCellAvatar {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--color-card-background);
+  font-size: 10px;
+  font-weight: 650;
+  flex-shrink: 0;
+}
+
+.actionTag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 4px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  border: 1px solid rgba(63,111,104,0.18);
+  font-size: 11.5px;
+  font-weight: 650;
+  font-family: var(--font-family-mono);
+  white-space: nowrap;
+}
+
+.changePreview {
+  display: block;
+  max-width: 240px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+}
+
+.noChange {
+  color: var(--color-text-muted);
+  font-size: 16px;
+}
+
+/* ══════════════════════════════════════════
+   DETAIL DRAWER
+   ══════════════════════════════════════════ */
+.detailContent { display: grid; gap: 22px; }
+
+.detailContent :global(h5.ant-typography) { margin: 0 0 10px !important; font-weight: 650; }
+
+.changeDetail {
+  max-height: 420px;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 12px;
+  background: var(--color-surface-muted);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .overviewStrip { flex-wrap: wrap; }
+  .stripHero { width: 100%; }
+  .stripDivider { display: none; }
+}
+
+@media (max-width: 640px) {
+  .filter, .dateFilter, .filters,
+  .toolbar > :global(.ant-btn) { width: 100%; }
+}
+
+/* V12 palette harmonization: analytical hierarchy without a separate page theme. */
+.stripHero { background: linear-gradient(135deg, var(--color-surface-muted), #fbfbfe); }
+.stripHeroIcon { background: var(--color-primary-light); color: var(--color-primary-dark); }
+.actorAvatar { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); }
+.actorBarFill { opacity: .72; }
+.entityChip { background: var(--color-card-background); }
+.actionTag { border-color: var(--color-primary-mid); background: var(--color-primary-light); color: var(--color-primary-dark); }

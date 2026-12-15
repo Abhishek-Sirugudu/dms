@@ -1,0 +1,43 @@
+.drawer :global(.ant-drawer-body) {
+  padding: 22px 24px !important;
+  background: var(--color-card-background);
+}
+
+.drawer :global(.ant-drawer-footer) {
+  padding: 14px 24px !important;
+  border-top: 1px solid var(--color-border-subtle) !important;
+  background: var(--color-card-background);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.sectionHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0 16px;
+  padding: 12px 0 10px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.sectionHeading :global(.ant-typography:first-child) {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--color-text-primary);
+}
+
+.sectionHeading :global(.ant-typography-secondary) {
+  font-size: 12.5px;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.codeHint {
+  margin: -4px 0 18px;
+}
