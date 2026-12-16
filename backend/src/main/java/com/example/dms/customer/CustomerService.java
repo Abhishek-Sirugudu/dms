@@ -12,7 +12,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.CacheEvict;
+import com.example.dms.report.DashboardChangedEvent;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,6 +29,9 @@ public class CustomerService {
     private final CustomerDebtRepository customerDebtRepository;
     private final SalesOrderRepository salesOrderRepository;
     private final AuditService auditService;
+
+    @Autowired(required = false)
+    private ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public Page<CustomerResponse> list(String keyword, int page, int size) {
@@ -61,13 +66,10 @@ public class CustomerService {
     }
 
     @Transactional
-    @CacheEvict(
-        value = "dashboard",
-        key = "T(com.example.dms.common.TenantContext).tenantRequired()"
-    )
     public CustomerResponse create(CustomerRequest request) {
+        Long tenantId = TenantContext.tenantRequired();
         Customer customer = Customer.builder()
-            .tenantId(TenantContext.tenantRequired())
+            .tenantId(tenantId)
             .active(true)
             .build();
         applyCustomerRequest(customer, request);
@@ -79,6 +81,7 @@ public class CustomerService {
             savedCustomer.getId(),
             savedCustomer.getName()
         );
+        publishDashboardChanged(tenantId);
         return toResponse(
             savedCustomer,
             canViewDebtBalance() ? BigDecimal.ZERO : null
@@ -86,31 +89,25 @@ public class CustomerService {
     }
 
     @Transactional
-    @CacheEvict(
-        value = "dashboard",
-        key = "T(com.example.dms.common.TenantContext).tenantRequired()"
-    )
     public CustomerResponse update(Long customerId, CustomerRequest request) {
         Customer customer = find(customerId);
         applyCustomerRequest(customer, request);
 
+        Long tenantId = TenantContext.tenantRequired();
         auditService.log(
             "CUSTOMER_UPDATED",
             "Customer",
             customer.getId(),
             customer.getName()
         );
+        publishDashboardChanged(tenantId);
         BigDecimal debtBalance = canViewDebtBalance()
-            ? customerDebtRepository.balance(TenantContext.tenantRequired(), customerId)
+            ? customerDebtRepository.balance(tenantId, customerId)
             : null;
         return toResponse(customer, debtBalance);
     }
 
     @Transactional
-    @CacheEvict(
-        value = "dashboard",
-        key = "T(com.example.dms.common.TenantContext).tenantRequired()"
-    )
     public CustomerResponse deactivate(Long customerId) {
         Long tenantId = TenantContext.tenantRequired();
         Customer customer = lock(customerId, tenantId);
@@ -142,15 +139,12 @@ public class CustomerService {
             customer.getId(),
             customer.getName()
         );
+        publishDashboardChanged(tenantId);
 
         return toResponse(customer, canViewDebtBalance() ? debtBalance : null);
     }
 
     @Transactional
-    @CacheEvict(
-        value = "dashboard",
-        key = "T(com.example.dms.common.TenantContext).tenantRequired()"
-    )
     public CustomerResponse reactivate(Long customerId) {
         Long tenantId = TenantContext.tenantRequired();
         Customer customer = lock(customerId, tenantId);
@@ -163,12 +157,19 @@ public class CustomerService {
                 customer.getId(),
                 customer.getName()
             );
+            publishDashboardChanged(tenantId);
         }
 
         BigDecimal debtBalance = canViewDebtBalance()
             ? customerDebtRepository.balance(tenantId, customerId)
             : null;
         return toResponse(customer, debtBalance);
+    }
+
+    private void publishDashboardChanged(Long tenantId) {
+        if (eventPublisher != null && tenantId != null) {
+            eventPublisher.publishEvent(new DashboardChangedEvent(tenantId));
+        }
     }
 
     @Transactional(readOnly = true)

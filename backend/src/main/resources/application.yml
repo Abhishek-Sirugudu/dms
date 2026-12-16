@@ -19,7 +19,9 @@ spring:
   flyway:
     enabled: true
   cache:
-    type: simple
+    type: caffeine
+    caffeine:
+      spec: expireAfterWrite=3m,maximumSize=500
   data:
     redis:
       repositories:

@@ -6,8 +6,10 @@ import com.example.dms.common.code.BusinessCodeService;
 import com.example.dms.common.code.BusinessCodeType;
 import com.example.dms.common.PageRequestPolicy;
 import com.example.dms.common.TenantContext;
+import com.example.dms.report.DashboardChangedEvent;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,6 +24,9 @@ public class ProductService {
     private final AuditService auditService;
     private final BusinessCodeService businessCodeService;
 
+    @Autowired(required = false)
+    private ApplicationEventPublisher eventPublisher;
+
     @Transactional(readOnly = true)
     public Page<ProductResponse> list(String keyword, int page, int size) {
         boolean includeCost = canViewCost();
@@ -34,7 +39,6 @@ public class ProductService {
     }
 
     @Transactional
-    @CacheEvict(value = "dashboard", key = "T(com.example.dms.common.TenantContext).tenantRequired()")
     public ProductResponse create(ProductRequest request) {
         Long tenantId = TenantContext.tenantRequired();
         String sku = businessCodeService.next(BusinessCodeType.PRODUCT, tenantId);
@@ -53,11 +57,11 @@ public class ProductService {
         );
 
         auditService.log("PRODUCT_CREATED", "Product", savedProduct.getId(), savedProduct.getName());
+        publishDashboardChanged(tenantId);
         return toResponse(savedProduct, canViewCost());
     }
 
     @Transactional
-    @CacheEvict(value = "dashboard", key = "T(com.example.dms.common.TenantContext).tenantRequired()")
     public ProductResponse update(Long id, ProductRequest request) {
         Product product = find(id);
         product.setName(request.name().trim());
@@ -68,29 +72,36 @@ public class ProductService {
 
         Product updatedProduct = productRepository.save(product);
         auditService.log("PRODUCT_UPDATED", "Product", updatedProduct.getId(), updatedProduct.getName());
+        publishDashboardChanged(updatedProduct.getTenantId());
         return toResponse(updatedProduct, canViewCost());
     }
 
     @Transactional
-    @CacheEvict(value = "dashboard", key = "T(com.example.dms.common.TenantContext).tenantRequired()")
     public ProductResponse deactivate(Long id) {
         Product product = lock(id);
         if (product.isActive()) {
             product.setActive(false);
             auditService.log("PRODUCT_DEACTIVATED", "Product", product.getId(), product.getName());
+            publishDashboardChanged(product.getTenantId());
         }
         return toResponse(product, canViewCost());
     }
 
     @Transactional
-    @CacheEvict(value = "dashboard", key = "T(com.example.dms.common.TenantContext).tenantRequired()")
     public ProductResponse reactivate(Long id) {
         Product product = lock(id);
         if (!product.isActive()) {
             product.setActive(true);
             auditService.log("PRODUCT_REACTIVATED", "Product", product.getId(), product.getName());
+            publishDashboardChanged(product.getTenantId());
         }
         return toResponse(product, canViewCost());
+    }
+
+    private void publishDashboardChanged(Long tenantId) {
+        if (eventPublisher != null && tenantId != null) {
+            eventPublisher.publishEvent(new DashboardChangedEvent(tenantId));
+        }
     }
 
     @Transactional(readOnly = true)

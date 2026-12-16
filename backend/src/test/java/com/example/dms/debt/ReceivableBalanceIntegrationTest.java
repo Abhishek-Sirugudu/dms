@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,10 +18,26 @@ class ReceivableBalanceIntegrationTest {
     @Autowired
     private CustomerDebtRepository customerDebtRepository;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @Test
     void paymentLedgerEntryMustNotBeSubtractedTwiceFromRemainingReceivable() {
         long tenantId = 999_001L;
         long customerId = 999_002L;
+
+        jdbcTemplate.update(
+            "insert into tenants(id, name, active, tenant_code) values (?, ?, true, ?) on conflict do nothing",
+            tenantId,
+            "Receivable Test Tenant",
+            "recv-test"
+        );
+        jdbcTemplate.update(
+            "insert into customers(id, tenant_id, name, credit_limit, payment_term_days, active) values (?, ?, ?, 0, 30, true) on conflict do nothing",
+            customerId,
+            tenantId,
+            "Receivable Test Customer"
+        );
 
         customerDebtRepository.save(
             CustomerDebtTransaction.builder()

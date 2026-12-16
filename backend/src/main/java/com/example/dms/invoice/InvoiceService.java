@@ -26,7 +26,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import com.example.dms.report.DashboardChangedEvent;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -55,6 +58,9 @@ public class InvoiceService {
     private final DocumentNumberService documentNumberService;
     private final BusinessTimeProvider businessTimeProvider;
     private final NotificationProducer notificationProducer;
+
+    @Autowired(required = false)
+    private ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public Page<InvoiceResponse> listInvoices(
@@ -204,6 +210,7 @@ public class InvoiceService {
 
         Invoice saved = invoiceRepository.saveAndFlush(invoice);
         auditService.log("INVOICE_CREATED", "Invoice", saved.getId(), saved.getInvoiceNumber());
+        publishDashboardChanged(tenantId);
         return saved;
     }
 
@@ -233,7 +240,14 @@ public class InvoiceService {
             "Invoice issued",
             "Invoice " + invoice.getInvoiceNumber() + " has been issued"
         );
+        publishDashboardChanged(tenantId);
         return toResponse(invoice, order, true, canViewReceivableState());
+    }
+
+    private void publishDashboardChanged(Long tenantId) {
+        if (eventPublisher != null && tenantId != null) {
+            eventPublisher.publishEvent(new DashboardChangedEvent(tenantId));
+        }
     }
 
     private Map<Long, SalesOrder> loadOrders(Long tenantId, Collection<Long> ids) {

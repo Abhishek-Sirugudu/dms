@@ -5,7 +5,9 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:dms}
     password: ${SPRING_DATASOURCE_PASSWORD:dms}
   cache:
-    type: simple
+    type: caffeine
+    caffeine:
+      spec: expireAfterWrite=3m,maximumSize=500
 
 springdoc:
   api-docs:

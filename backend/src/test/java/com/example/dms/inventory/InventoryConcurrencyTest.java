@@ -36,6 +36,24 @@ class InventoryConcurrencyTest {
     void setUp() {
         cleanup();
         jdbcTemplate.update(
+            "insert into tenants(id, name, active, tenant_code) values (?, ?, true, ?) on conflict do nothing",
+            TEST_TENANT_ID,
+            "Concurrency Tenant",
+            "conc-tenant"
+        );
+        jdbcTemplate.update(
+            "insert into warehouses(id, tenant_id, name) values (?, ?, ?) on conflict do nothing",
+            TEST_WAREHOUSE_ID,
+            TEST_TENANT_ID,
+            "Concurrency Warehouse"
+        );
+        jdbcTemplate.update(
+            "insert into products(id, tenant_id, name, sku, cost_price, selling_price, min_stock, active) " +
+                "values (?, ?, 'Concurrency Product', 'PRD-CONC-1', 100, 150, 1, true) on conflict do nothing",
+            TEST_PRODUCT_ID,
+            TEST_TENANT_ID
+        );
+        jdbcTemplate.update(
             "insert into stock_items(tenant_id, warehouse_id, product_id, quantity_on_hand, version) " +
                 "values (?, ?, ?, ?, ?)",
             TEST_TENANT_ID,
@@ -169,7 +187,6 @@ class InventoryConcurrencyTest {
             jdbcTemplate.update("delete from inventory_transactions where tenant_id = ? and product_id = ?", TEST_TENANT_ID, newProductId);
             jdbcTemplate.update("delete from stock_items where tenant_id = ? and product_id = ?", TEST_TENANT_ID, newProductId);
             jdbcTemplate.update("delete from products where id = ?", newProductId);
-            jdbcTemplate.update("delete from warehouses where id = ?", TEST_WAREHOUSE_ID);
         }
     }
 
@@ -204,6 +221,18 @@ class InventoryConcurrencyTest {
         );
         jdbcTemplate.update(
             "delete from stock_items where tenant_id = ?",
+            TEST_TENANT_ID
+        );
+        jdbcTemplate.update(
+            "delete from products where tenant_id = ?",
+            TEST_TENANT_ID
+        );
+        jdbcTemplate.update(
+            "delete from warehouses where tenant_id = ?",
+            TEST_TENANT_ID
+        );
+        jdbcTemplate.update(
+            "delete from tenants where id = ?",
             TEST_TENANT_ID
         );
     }

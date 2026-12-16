@@ -27,7 +27,9 @@ import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.CacheEvict;
+import com.example.dms.report.DashboardChangedEvent;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.Authentication;
@@ -55,6 +57,9 @@ public class SalesOrderService {
     private final SalesOrderMapper salesOrderMapper;
     private final DocumentNumberService documentNumberService;
     private final BusinessTimeProvider businessTimeProvider;
+
+    @Autowired(required = false)
+    private ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public Page<SalesOrderResponse> listOrders(int page, int size, Long customerId) {
@@ -123,6 +128,7 @@ public class SalesOrderService {
             savedSalesOrder.getId(),
             savedSalesOrder.getCode()
         );
+        publishDashboardChanged(tenantId);
 
         return toDetailResponseWithDisplayNames(
             savedSalesOrder,
@@ -132,10 +138,6 @@ public class SalesOrderService {
     }
 
     @Transactional
-    @CacheEvict(
-        value = "dashboard",
-        key = "T(com.example.dms.common.TenantContext).tenantRequired()"
-    )
     public SalesOrderDetailResponse confirmOrder(Long salesOrderId) {
         Long tenantId = TenantContext.tenantRequired();
         SalesOrder salesOrder = findSalesOrderForUpdate(salesOrderId, tenantId);
@@ -185,6 +187,7 @@ public class SalesOrderService {
             "Order confirmed",
             "Order " + salesOrder.getCode() + " has been confirmed"
         );
+        publishDashboardChanged(tenantId);
 
         return toDetailResponseWithDisplayNames(
             salesOrder,
@@ -194,10 +197,6 @@ public class SalesOrderService {
     }
 
     @Transactional
-    @CacheEvict(
-        value = "dashboard",
-        key = "T(com.example.dms.common.TenantContext).tenantRequired()"
-    )
     public SalesOrderDetailResponse cancelOrder(Long salesOrderId, String reason) {
         Long tenantId = TenantContext.tenantRequired();
         SalesOrder salesOrder = findSalesOrderForUpdate(salesOrderId, tenantId);
@@ -210,6 +209,7 @@ public class SalesOrderService {
         salesOrder.setStatus(SalesOrderStatus.CANCELLED);
         salesOrder.setCancelledAt(Instant.now());
         salesOrder.setCancellationReason(normalizedReason);
+        publishDashboardChanged(tenantId);
 
         auditService.log(
             "SALES_ORDER_CANCELLED",
@@ -434,5 +434,11 @@ public class SalesOrderService {
 
     private BigDecimal defaultIfNull(BigDecimal value) {
         return value == null ? BigDecimal.ZERO : value;
+    }
+
+    private void publishDashboardChanged(Long tenantId) {
+        if (eventPublisher != null && tenantId != null) {
+            eventPublisher.publishEvent(new DashboardChangedEvent(tenantId));
+        }
     }
 }

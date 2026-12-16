@@ -10,6 +10,7 @@ import com.example.dms.debt.CustomerDebtTransaction;
 import com.example.dms.document.DocumentNumberService;
 import com.example.dms.document.DocumentNumberType;
 import com.example.dms.invoice.InvoiceService;
+import com.example.dms.report.DashboardChangedEvent;
 import com.example.dms.sales.SalesOrder;
 import com.example.dms.sales.SalesOrderRepository;
 import com.example.dms.sales.SalesOrderStatus;
@@ -19,7 +20,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,11 +43,10 @@ public class PaymentService {
     private final AppUserRepository appUserRepository;
     private final InvoiceService invoiceService;
 
+    @Autowired(required = false)
+    private ApplicationEventPublisher eventPublisher;
+
     @Transactional
-    @CacheEvict(
-        value = "dashboard",
-        key = "T(com.example.dms.common.TenantContext).tenantRequired()"
-    )
     public PaymentResponse recordSalesOrderPayment(RecordSalesOrderPaymentRequest request) {
         Long tenantId = TenantContext.tenantRequired();
         Long userId = TenantContext.userOrZero();
@@ -129,6 +130,10 @@ public class PaymentService {
 
         if (debtAfter.signum() == 0) {
             invoiceService.ensureDraftForFullyPaidSalesOrder(salesOrder);
+        }
+
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new DashboardChangedEvent(tenantId));
         }
 
         return PaymentResponse.from(savedPayment);

@@ -160,6 +160,7 @@ class SalesOrderConfirmConcurrencyTest {
         jdbcTemplate.update("delete from inventory_transactions where tenant_id = ?", TENANT_ID);
         jdbcTemplate.update("delete from stock_items where tenant_id = ?", TENANT_ID);
         jdbcTemplate.update("delete from notifications where tenant_id = ?", TENANT_ID);
+        jdbcTemplate.update("delete from notification_outbox where tenant_id = ?", TENANT_ID);
         jdbcTemplate.update("delete from audit_logs where tenant_id = ?", TENANT_ID);
         jdbcTemplate.update("delete from document_number_sequences where tenant_id = ?", TENANT_ID);
         jdbcTemplate.update("delete from products where tenant_id = ?", TENANT_ID);
