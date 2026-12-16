@@ -32,7 +32,8 @@ public class AuthController {
         String username,
         String fullName,
         List<String> roles,
-        List<String> permissions
+        List<String> permissions,
+        boolean mustChangePassword
     ) {
     }
 
@@ -43,7 +44,8 @@ public class AuthController {
         String username,
         String fullName,
         List<String> roles,
-        List<String> permissions
+        List<String> permissions,
+        boolean mustChangePassword
     ) {
     }
 
@@ -63,7 +65,8 @@ public class AuthController {
                 session.username(),
                 session.fullName(),
                 session.roles(),
-                session.permissions()
+                session.permissions(),
+                session.mustChangePassword()
             )
         );
     }
@@ -79,7 +82,8 @@ public class AuthController {
                 session.username(),
                 session.fullName(),
                 session.roles(),
-                session.permissions()
+                session.permissions(),
+                session.mustChangePassword()
             )
         );
     }

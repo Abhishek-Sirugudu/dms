@@ -17,6 +17,10 @@ public class GeminiHelpProperties {
 
     private int maxOutputTokens = 900;
 
+    private int connectTimeoutMs = 3000;
+
+    private int readTimeoutMs = 8000;
+
     public boolean isEnabled() {
         return enabled;
     }
@@ -55,6 +59,22 @@ public class GeminiHelpProperties {
 
     public void setMaxOutputTokens(int maxOutputTokens) {
         this.maxOutputTokens = maxOutputTokens;
+    }
+
+    public int getConnectTimeoutMs() {
+        return connectTimeoutMs;
+    }
+
+    public void setConnectTimeoutMs(int connectTimeoutMs) {
+        this.connectTimeoutMs = connectTimeoutMs;
+    }
+
+    public int getReadTimeoutMs() {
+        return readTimeoutMs;
+    }
+
+    public void setReadTimeoutMs(int readTimeoutMs) {
+        this.readTimeoutMs = readTimeoutMs;
     }
 
     public boolean hasApiKey() {

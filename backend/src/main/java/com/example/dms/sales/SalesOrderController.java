@@ -4,6 +4,7 @@ import com.example.dms.common.ApiResponse;
 import com.example.dms.common.PageResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -47,7 +48,11 @@ public class SalesOrderController {
     @PostMapping("/{id}/confirm")
     @PreAuthorize("hasAuthority('SALES_ORDER_CONFIRM')")
     public ApiResponse<SalesOrderDetailResponse> confirm(@PathVariable Long id) {
-        return ApiResponse.ok(salesOrderService.confirmOrder(id));
+        try {
+            return ApiResponse.ok(salesOrderService.confirmOrder(id));
+        } catch (ConcurrencyFailureException firstFailure) {
+            return ApiResponse.ok(salesOrderService.confirmOrder(id));
+        }
     }
 
     @PostMapping("/{id}/cancel")

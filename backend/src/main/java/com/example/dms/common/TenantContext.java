@@ -1,5 +1,7 @@
 package com.example.dms.common;
 
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+
 public final class TenantContext {
 
     private static final ThreadLocal<Long> TENANT = new ThreadLocal<>();
@@ -30,7 +32,7 @@ public final class TenantContext {
     public static Long tenantRequired() {
         Long tenantId = TENANT.get();
         if (tenantId == null) {
-            throw new IllegalStateException("Missing tenant");
+            throw new AuthenticationCredentialsNotFoundException("Missing tenant");
         }
 
         return tenantId;

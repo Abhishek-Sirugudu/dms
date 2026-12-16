@@ -17,10 +17,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 @SpringBootTest(properties = {"app.demo.enabled=true", "app.ai.gemini.enabled=false"})
+@ActiveProfiles({"test", "demo"})
 @AutoConfigureMockMvc
 class AuthorizationRbacTest {
 
@@ -38,6 +40,14 @@ class AuthorizationRbacTest {
     @Test
     void currentSessionRequiresAuthentication() throws Exception {
         mvc.perform(get("/api/auth/me"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void swaggerAndApiDocsAreNotPublicOutsideLocalProfile() throws Exception {
+        mvc.perform(get("/v3/api-docs"))
+            .andExpect(status().isUnauthorized());
+        mvc.perform(get("/swagger-ui/index.html"))
             .andExpect(status().isUnauthorized());
     }
 

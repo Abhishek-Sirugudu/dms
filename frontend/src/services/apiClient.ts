@@ -8,6 +8,7 @@ const AUTH_STORAGE_KEY = 'dms-lite-auth';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 15_000,
 });
 
 apiClient.interceptors.request.use((config) => {

@@ -6,10 +6,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -17,15 +19,44 @@ import org.springframework.web.client.RestClientResponseException;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class GeminiHelpAssistantClient {
 
-    private static final int MAX_ATTEMPTS = 3;
-    private static final long RETRY_BACKOFF_MILLIS = 250L;
+    private static final int MAX_ATTEMPTS = 2;
 
     private final GeminiHelpProperties properties;
     private final ObjectMapper objectMapper;
     private final RestClient.Builder restClientBuilder;
+    private final ClientHttpRequestFactory requestFactory;
+
+    public GeminiHelpAssistantClient(
+        GeminiHelpProperties properties,
+        ObjectMapper objectMapper,
+        RestClient.Builder restClientBuilder
+    ) {
+        this(properties, objectMapper, restClientBuilder, defaultRequestFactory(properties));
+    }
+
+    @Autowired
+    public GeminiHelpAssistantClient(
+        GeminiHelpProperties properties,
+        ObjectMapper objectMapper,
+        RestClient.Builder restClientBuilder,
+        ClientHttpRequestFactory geminiClientHttpRequestFactory
+    ) {
+        this.properties = properties;
+        this.objectMapper = objectMapper;
+        this.restClientBuilder = restClientBuilder;
+        this.requestFactory = geminiClientHttpRequestFactory;
+    }
+
+    private static ClientHttpRequestFactory defaultRequestFactory(GeminiHelpProperties properties) {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        if (properties != null) {
+            factory.setConnectTimeout(Math.max(properties.getConnectTimeoutMs(), 500));
+            factory.setReadTimeout(Math.max(properties.getReadTimeoutMs(), 500));
+        }
+        return factory;
+    }
 
     public Optional<HelpAnswerResponse> answer(
         HelpAskRequest request,
@@ -58,7 +89,10 @@ public class GeminiHelpAssistantClient {
     }
 
     private JsonNode executeRequestWithRetry(Map<String, Object> payload) {
-        RestClient client = restClientBuilder.build();
+        RestClient client = restClientBuilder
+            .clone()
+            .requestFactory(requestFactory)
+            .build();
         RestClientException lastFailure = null;
 
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
@@ -95,10 +129,6 @@ public class GeminiHelpAssistantClient {
                     MAX_ATTEMPTS
                 );
             }
-
-            if (!pauseBeforeRetry(attempt)) {
-                throw lastFailure;
-            }
         }
 
         throw lastFailure;
@@ -107,16 +137,6 @@ public class GeminiHelpAssistantClient {
     boolean isRetryableStatus(HttpStatusCode statusCode) {
         int value = statusCode.value();
         return value == 429 || value == 500 || value == 502 || value == 503 || value == 504;
-    }
-
-    private boolean pauseBeforeRetry(int attempt) {
-        try {
-            Thread.sleep(RETRY_BACKOFF_MILLIS * attempt);
-            return true;
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            return false;
-        }
     }
 
     private Map<String, Object> buildPayload(

@@ -5,6 +5,7 @@ export interface AuthSession {
   fullName: string;
   roles: string[];
   permissions: string[];
+  mustChangePassword?: boolean;
 }
 
 export interface AuthUser extends AuthSession {

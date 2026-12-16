@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -147,12 +148,17 @@ public class SalesOrderService {
         validateCustomerActive(customer);
         validateCreditLimit(salesOrder, customer, tenantId);
 
+        Map<Long, Integer> quantitiesByProduct = new TreeMap<>();
         for (SalesOrderItem salesOrderItem : salesOrder.getItems()) {
+            quantitiesByProduct.merge(salesOrderItem.getProductId(), salesOrderItem.getQuantity(), Integer::sum);
+        }
+
+        for (Map.Entry<Long, Integer> entry : quantitiesByProduct.entrySet()) {
             inventoryService.deduct(
                 tenantId,
                 salesOrder.getWarehouseId(),
-                salesOrderItem.getProductId(),
-                salesOrderItem.getQuantity(),
+                entry.getKey(),
+                entry.getValue(),
                 SALES_ORDER_SOURCE,
                 salesOrder.getId(),
                 "Confirm " + salesOrder.getCode()

@@ -7,9 +7,17 @@ spring:
   cache:
     type: simple
 
-app:
-  demo:
+springdoc:
+  api-docs:
     enabled: true
+  swagger-ui:
+    enabled: true
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:dms-lite-local-dev-only-secret-key-at-least-32-bytes}
+  demo:
+    enabled: ${APP_DEMO_ENABLED:true}
   messaging:
     rabbitmq:
       enabled: false

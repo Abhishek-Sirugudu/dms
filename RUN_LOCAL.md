@@ -107,15 +107,22 @@ Frontend: UI consistency audit PASS and Vite build succeeds
 Backend:  BUILD SUCCESS
 ```
 
-## 5. Demo accounts
+## 5. Demo accounts & Non-demo bootstrap
 
-When demo mode is enabled:
+When demo mode is enabled (`local` or `demo` profile with `APP_DEMO_PASSWORD` set, and `VITE_DEMO_PASSWORD` set for login-page shortcuts):
 
 | Role | Username | Password |
 | --- | --- | --- |
-| Owner | `owner` | `Demo@2026` |
-| Sales | `sale` | `Demo@2026` |
-| Accountant | `accountant` | `Demo@2026` |
+| Owner | `owner` | value of `APP_DEMO_PASSWORD` |
+| Sales | `sale` | value of `APP_DEMO_PASSWORD` |
+| Accountant | `accountant` | value of `APP_DEMO_PASSWORD` |
+
+When demo mode is disabled (`APP_DEMO_ENABLED=false`) on an empty database, set:
+
+- `APP_BOOTSTRAP_TENANT_NAME`
+- `APP_BOOTSTRAP_OWNER_USERNAME`
+- `APP_BOOTSTRAP_OWNER_PASSWORD`
+- `APP_JWT_SECRET` (mandatory outside `local`/`test`; optional `APP_JWT_SECRET_PREVIOUS` for key rotation)
 
 ## Common issues
 

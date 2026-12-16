@@ -1,0 +1,9 @@
+app:
+  jwt:
+    secret: dms-lite-test-only-secret-key-at-least-32-bytes
+  demo:
+    password: Demo@2026
+  bootstrap:
+    tenant-name: Test Tenant
+    owner-username: bootstrap-owner
+    owner-password: Bootstrap@2026

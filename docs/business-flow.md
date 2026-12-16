@@ -43,7 +43,7 @@ DRAFT -> CANCELLED
 
 ### DRAFT
 
-- editable operational order state;
+- initial operational order state (can be confirmed or cancelled; line editing is not yet implemented);
 - no stock deduction;
 - no recognized revenue;
 - no receivable creation.

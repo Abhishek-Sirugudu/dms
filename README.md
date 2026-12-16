@@ -25,7 +25,9 @@ A full-stack distribution management system covering sales, inventory, receivabl
 | Sales | `sale` | `Demo@2026` | Customers, products, sales orders, order completion |
 | Accountant | `accountant` | `Demo@2026` | Inventory receiving, receivables, payments, invoices, reports |
 
-> Demo accounts are also shown on the login page. The demo intentionally uses three personas for a small distributor; custom roles remain available when a business needs finer separation of duties.
+**Production / Non-demo bootstrap:** When `APP_DEMO_ENABLED=false` on an empty database, set `APP_JWT_SECRET` (plus optional `APP_JWT_SECRET_PREVIOUS` for rotation), `APP_BOOTSTRAP_TENANT_NAME`, `APP_BOOTSTRAP_OWNER_USERNAME`, and `APP_BOOTSTRAP_OWNER_PASSWORD`. The initial Owner is created with `must_change_password=true`.
+
+**Demo mode:** Allowed only under `local` or `demo` profiles with `APP_DEMO_PASSWORD` explicitly set (and `VITE_DEMO_PASSWORD` on the frontend to show demo-account shortcuts). Demo passwords are set only when a demo user is first created and are never overwritten on restart.
 
 ### Suggested demo flow
 

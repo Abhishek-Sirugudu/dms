@@ -18,10 +18,16 @@ spring:
 
 app:
   demo:
-    enabled: ${APP_DEMO_ENABLED:false}
+    enabled: false
   messaging:
     rabbitmq:
       enabled: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 
 management:
   health:

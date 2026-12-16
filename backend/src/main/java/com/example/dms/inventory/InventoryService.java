@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,8 @@ public class InventoryService {
     private final WarehouseRepository warehouseRepository;
 
     private final ProductRepository productRepository;
+
+    private final JdbcTemplate jdbcTemplate;
 
     @Transactional(readOnly = true)
     public WarehouseResponse defaultWarehouse() {
@@ -53,15 +56,16 @@ public class InventoryService {
             throw new BusinessException("Product is unavailable or inactive");
         }
 
+        jdbcTemplate.update(
+            "insert into stock_items(tenant_id, warehouse_id, product_id, quantity_on_hand, version) "
+                + "values (?, ?, ?, 0, 0) on conflict (tenant_id, warehouse_id, product_id) do nothing",
+            tenantId,
+            warehouseId,
+            productId
+        );
+
         StockItem stockItem = stockItemRepository.lock(tenantId, warehouseId, productId)
-            .orElseGet(() -> stockItemRepository.save(
-                StockItem.builder()
-                    .tenantId(tenantId)
-                    .warehouseId(warehouseId)
-                    .productId(productId)
-                    .quantityOnHand(0)
-                    .build()
-            ));
+            .orElseThrow(() -> new BusinessException("Stock item not found"));
 
         int beforeQuantity = stockItem.getQuantityOnHand();
         stockItem.setQuantityOnHand(beforeQuantity + quantity);

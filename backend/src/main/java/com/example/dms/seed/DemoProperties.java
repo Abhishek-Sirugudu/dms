@@ -7,9 +7,9 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "app.demo")
 public class DemoProperties {
 
-    private boolean enabled = true;
+    private boolean enabled = false;
 
-    private String password = "Demo@2026";
+    private String password;
 
     public boolean isEnabled() {
         return enabled;

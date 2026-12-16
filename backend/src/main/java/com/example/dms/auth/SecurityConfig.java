@@ -1,6 +1,7 @@
 package com.example.dms.auth;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -23,6 +24,12 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final DmsUserDetailsService userDetailsService;
 
+    @Value("${springdoc.swagger-ui.enabled:false}")
+    private boolean swaggerUiEnabled;
+
+    @Value("${springdoc.api-docs.enabled:false}")
+    private boolean apiDocsEnabled;
+
     @Bean
     SecurityFilterChain chain(HttpSecurity http) throws Exception {
         return http.csrf(csrf -> csrf.disable())
@@ -34,19 +41,20 @@ public class SecurityConfig {
             .exceptionHandling(exception -> exception.authenticationEntryPoint(
                 (request, response, authenticationException) -> response.sendError(401)
             ))
-            .authorizeHttpRequests(authorize -> authorize
-                .requestMatchers(
+            .authorizeHttpRequests(authorize -> {
+                authorize.requestMatchers(
                     "/api/auth/login",
-                    "/swagger-ui/**",
-                    "/swagger-ui.html",
-                    "/v3/api-docs/**",
                     "/actuator/health",
                     "/actuator/info"
-                )
-                .permitAll()
-                .anyRequest()
-                .authenticated()
-            )
+                ).permitAll();
+                if (swaggerUiEnabled) {
+                    authorize.requestMatchers("/swagger-ui/**", "/swagger-ui.html").permitAll();
+                }
+                if (apiDocsEnabled) {
+                    authorize.requestMatchers("/v3/api-docs/**").permitAll();
+                }
+                authorize.anyRequest().authenticated();
+            })
             .authenticationProvider(provider())
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
             .build();

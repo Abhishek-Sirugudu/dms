@@ -8,9 +8,12 @@ import styles from './LoginPage.module.css';
 import formStyles from './LoginFormPanel.module.css';
 import visualStyles from './LoginVisualPanel.module.css';
 import previewStyles from './LoginPreview.module.css';
-import { DEFAULT_DEMO_ACCOUNT, DEMO_ACCOUNTS, type DemoAccount } from './demoAccounts';
-
-const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+import {
+  DEFAULT_DEMO_ACCOUNT,
+  DEMO_ACCOUNTS,
+  HAS_DEMO_SHORTCUTS,
+  type DemoAccount,
+} from './demoAccounts';
 
 export function LoginPage() {
   const { t } = useTranslation();
@@ -50,7 +53,7 @@ export function LoginPage() {
           <Form
             form={form}
             layout="vertical"
-            initialValues={DEMO_MODE ? {
+            initialValues={HAS_DEMO_SHORTCUTS && DEFAULT_DEMO_ACCOUNT ? {
               username: DEFAULT_DEMO_ACCOUNT.username,
               password: DEFAULT_DEMO_ACCOUNT.password,
             } : undefined}
@@ -98,7 +101,7 @@ export function LoginPage() {
             </Button>
           </Form>
 
-          {DEMO_MODE && (
+          {HAS_DEMO_SHORTCUTS && (
             <section className={formStyles.demoAccounts} aria-labelledby="demo-accounts-title">
               <div className={formStyles.demoHeader}>
                 <strong id="demo-accounts-title">{t('login.demoSummary')}</strong>

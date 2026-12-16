@@ -1,12 +1,15 @@
 package com.example.dms.auth;
 
 import com.example.dms.common.TenantContext;
+import com.example.dms.user.AppUser;
+import com.example.dms.user.AppUserRepository;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -20,6 +23,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwt;
     private final DmsUserDetailsService userDetailsService;
+    private final AppUserRepository appUserRepository;
 
     @Override
     protected void doFilterInternal(
@@ -45,7 +49,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private boolean tryAuthenticate(String token) {
         try {
             Claims claims = jwt.parse(token);
-            UserDetails userDetails = userDetailsService.loadUserByUsername(claims.getSubject());
+            String username = claims.getSubject();
+            Long claimTenantId = claims.get("tenantId", Long.class);
+            Long claimUserId = claims.get("userId", Long.class);
+            if (username == null || username.isBlank() || claimTenantId == null || claimUserId == null) {
+                return false;
+            }
+
+            AppUser appUser = appUserRepository.findByUsername(username).orElse(null);
+            if (appUser == null
+                || !appUser.isActive()
+                || appUser.getTenantId() == null
+                || !Objects.equals(claimTenantId, appUser.getTenantId())
+                || !Objects.equals(claimUserId, appUser.getId())) {
+                return false;
+            }
+
+            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
             if (!userDetails.isEnabled()) {
                 return false;
             }
@@ -57,10 +77,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     userDetails.getAuthorities()
                 )
             );
-            TenantContext.set(
-                claims.get("tenantId", Long.class),
-                claims.get("userId", Long.class)
-            );
+            TenantContext.set(appUser.getTenantId(), appUser.getId());
             return true;
         } catch (Exception exception) {
             SecurityContextHolder.clearContext();

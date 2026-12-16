@@ -16,8 +16,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
+@ActiveProfiles("test")
 class InventoryConcurrencyTest {
 
     private static final long TEST_TENANT_ID = 9_876_543_211L;
@@ -95,6 +97,79 @@ class InventoryConcurrencyTest {
         } finally {
             start.countDown();
             executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void concurrentFirstReceiptsDoNotFailWithUniqueConstraint() throws Exception {
+        long newProductId = TEST_PRODUCT_ID + 100;
+        jdbcTemplate.update(
+            "insert into warehouses(id, tenant_id, name) values (?, ?, ?) on conflict do nothing",
+            TEST_WAREHOUSE_ID,
+            TEST_TENANT_ID,
+            "Concurrency Warehouse"
+        );
+        jdbcTemplate.update(
+            "insert into products(id, tenant_id, name, sku, cost_price, selling_price, min_stock, active) "
+                + "values (?, ?, 'Race Product', 'PRD-RACE-1', 100, 150, 1, true) on conflict do nothing",
+            newProductId,
+            TEST_TENANT_ID
+        );
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+
+        Callable<Boolean> receiveThreeUnits = () -> {
+            ready.countDown();
+            if (!start.await(5, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("Timed out waiting to start concurrent stock receipt");
+            }
+            inventoryService.increase(
+                TEST_TENANT_ID,
+                TEST_WAREHOUSE_ID,
+                newProductId,
+                3,
+                "MANUAL_RECEIPT",
+                null,
+                "Concurrent first receipt"
+            );
+            return true;
+        };
+
+        try {
+            Future<Boolean> first = executor.submit(receiveThreeUnits);
+            Future<Boolean> second = executor.submit(receiveThreeUnits);
+
+            assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+
+            assertThat(first.get(10, TimeUnit.SECONDS)).isTrue();
+            assertThat(second.get(10, TimeUnit.SECONDS)).isTrue();
+
+            Integer qty = jdbcTemplate.queryForObject(
+                "select quantity_on_hand from stock_items where tenant_id = ? and warehouse_id = ? and product_id = ?",
+                Integer.class,
+                TEST_TENANT_ID,
+                TEST_WAREHOUSE_ID,
+                newProductId
+            );
+            Integer inCount = jdbcTemplate.queryForObject(
+                "select count(*) from inventory_transactions where tenant_id = ? and warehouse_id = ? and product_id = ? and direction = 'IN'",
+                Integer.class,
+                TEST_TENANT_ID,
+                TEST_WAREHOUSE_ID,
+                newProductId
+            );
+            assertThat(qty).isEqualTo(6);
+            assertThat(inCount).isEqualTo(2);
+        } finally {
+            start.countDown();
+            executor.shutdownNow();
+            jdbcTemplate.update("delete from inventory_transactions where tenant_id = ? and product_id = ?", TEST_TENANT_ID, newProductId);
+            jdbcTemplate.update("delete from stock_items where tenant_id = ? and product_id = ?", TEST_TENANT_ID, newProductId);
+            jdbcTemplate.update("delete from products where id = ?", newProductId);
+            jdbcTemplate.update("delete from warehouses where id = ?", TEST_WAREHOUSE_ID);
         }
     }
 
