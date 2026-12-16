@@ -55,13 +55,14 @@ public class BootstrapRunner implements ApplicationRunner {
         Tenant tenant = tenants.save(
             Tenant.builder()
                 .name(tenantName)
+                .tenantCode(resolveTenantCode(bootstrapProperties.getTenantCode(), tenantName))
                 .active(true)
                 .build()
         );
         warehouseSeeder.ensureWarehouse(tenant.getId());
 
         String normalizedUsername = ownerUsername.toLowerCase(Locale.ROOT);
-        if (users.findByUsername(normalizedUsername).isEmpty()) {
+        if (users.findByTenantIdAndUsernameIgnoreCase(tenant.getId(), normalizedUsername).isEmpty()) {
             users.save(
                 AppUser.builder()
                     .tenantId(tenant.getId())
@@ -74,6 +75,17 @@ public class BootstrapRunner implements ApplicationRunner {
                     .build()
             );
         }
+    }
+
+    private String resolveTenantCode(String configuredCode, String tenantName) {
+        String trimmed = trimToNull(configuredCode);
+        if (trimmed != null) {
+            return trimmed.toLowerCase(Locale.ROOT);
+        }
+        String slug = tenantName.toLowerCase(Locale.ROOT)
+            .replaceAll("[^a-z0-9]+", "-")
+            .replaceAll("(^-|-$)", "");
+        return slug.isBlank() ? "default" : slug;
     }
 
     private String trimToNull(String value) {

@@ -8,7 +8,7 @@ import java.util.Set;
 public record TeamMemberUpdateRequest(
     @NotBlank String username,
     @NotBlank String fullName,
-    @Size(min = 8, message = "Password must be at least 8 characters")
+    @Size(min = 12, message = "Password must be at least 12 characters")
     String password,
     @NotEmpty Set<String> roles,
     boolean active

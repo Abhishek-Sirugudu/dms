@@ -11,49 +11,74 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getErrorMessage } from '../../../lib/format';
 import {
+  AUTH_STORAGE_KEY,
+  getAccessToken,
+  registerSessionExpiredHandler,
+  setAccessToken,
+} from '../../../services/apiClient';
+import {
+  changePassword as changePasswordRequest,
   fetchCurrentSession,
   login as loginRequest,
+  logoutSession,
+  refreshSession,
 } from '../api/authService';
 import type {
   AuthSession,
+  AuthTokenResponse,
   AuthUser,
+  ChangePasswordPayload,
   LoginPayload,
 } from '../types/auth.types';
-
-const STORAGE_KEY = 'dms-lite-auth';
 
 interface AuthContextValue {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isSessionReady: boolean;
   login: (payload: LoginPayload) => Promise<void>;
+  changePassword: (payload: ChangePasswordPayload) => Promise<void>;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function readStoredUser() {
-  const rawValue = localStorage.getItem(STORAGE_KEY);
+function readStoredProfile(): AuthSession | null {
+  const rawValue = localStorage.getItem(AUTH_STORAGE_KEY);
   if (!rawValue) {
     return null;
   }
 
   try {
-    return JSON.parse(rawValue) as AuthUser;
+    const parsed = JSON.parse(rawValue) as Record<string, unknown>;
+    if ('accessToken' in parsed) {
+      // Strip any legacy token previously persisted in localStorage.
+      const { accessToken: _removed, ...profile } = parsed;
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(profile));
+      return profile as unknown as AuthSession;
+    }
+    return parsed as unknown as AuthSession;
   } catch {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(AUTH_STORAGE_KEY);
     return null;
   }
 }
 
-function toAuthUser(accessToken: string, session: AuthSession): AuthUser {
-  return {
-    accessToken,
-    ...session,
+function storeProfile(session: AuthSession) {
+  const profile: AuthSession = {
+    userId: session.userId,
+    tenantId: session.tenantId,
+    tenantCode: session.tenantCode,
+    username: session.username,
+    fullName: session.fullName,
+    roles: session.roles,
+    permissions: session.permissions,
+    mustChangePassword: session.mustChangePassword,
   };
+  localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(profile));
+  return profile;
 }
 
-function sameAuthorizationSnapshot(left: AuthUser, right: AuthUser) {
+function sameAuthorizationSnapshot(left: AuthSession, right: AuthSession) {
   return left.userId === right.userId
     && left.tenantId === right.tenantId
     && left.roles.join('|') === right.roles.join('|')
@@ -61,83 +86,116 @@ function sameAuthorizationSnapshot(left: AuthUser, right: AuthUser) {
 }
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  const [initialUser] = useState<AuthUser | null>(readStoredUser);
-  const [user, setUser] = useState<AuthUser | null>(initialUser);
-  const [isSessionReady, setSessionReady] = useState(!initialUser?.accessToken);
+  const [initialProfile] = useState<AuthSession | null>(readStoredProfile);
+  const [user, setUser] = useState<AuthUser | null>(initialProfile);
+  const [hasToken, setHasToken] = useState<boolean>(() => Boolean(getAccessToken()));
+  const [isSessionReady, setSessionReady] = useState(!initialProfile);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
   const { t } = useTranslation();
 
   useEffect(() => {
-    const accessToken = initialUser?.accessToken;
-    if (!accessToken) {
+    registerSessionExpiredHandler(() => {
+      setAccessToken(null);
+      setHasToken(false);
+      setUser(null);
+      queryClient.clear();
+    });
+    return () => registerSessionExpiredHandler(null);
+  }, [queryClient]);
+
+  useEffect(() => {
+    if (!initialProfile) {
       return;
     }
 
     let cancelled = false;
 
-    fetchCurrentSession()
-      .then((session) => {
-        const currentStoredUser = readStoredUser();
-        if (cancelled || currentStoredUser?.accessToken !== accessToken) {
+    const restoreSession = async () => {
+      try {
+        let tokenResponse: AuthTokenResponse | null = null;
+        if (!getAccessToken()) {
+          tokenResponse = await refreshSession();
+          if (cancelled) {
+            return;
+          }
+          setAccessToken(tokenResponse.accessToken);
+          setHasToken(true);
+        }
+
+        const session = tokenResponse ?? (await fetchCurrentSession());
+        if (cancelled) {
           return;
         }
 
-        const refreshedUser = toAuthUser(accessToken, session);
-        if (!sameAuthorizationSnapshot(initialUser, refreshedUser)) {
-          // Server state may contain fields that are no longer visible after a role change.
+        if (!sameAuthorizationSnapshot(initialProfile, session)) {
           queryClient.clear();
         }
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(refreshedUser));
-        setUser(refreshedUser);
-      })
-      .catch(() => {
-        // A 401 is handled by the shared API interceptor. For temporary network errors,
-        // keep the local session so the user can retry when the backend is reachable.
-      })
-      .finally(() => {
+        const stored = storeProfile(session);
+        setUser(stored);
+        setHasToken(Boolean(getAccessToken()));
+      } catch {
+        if (!cancelled) {
+          setAccessToken(null);
+          setHasToken(false);
+          setUser(null);
+          localStorage.removeItem(AUTH_STORAGE_KEY);
+        }
+      } finally {
         if (!cancelled) {
           setSessionReady(true);
         }
-      });
+      }
+    };
+
+    void restoreSession();
 
     return () => {
       cancelled = true;
     };
-  }, [initialUser, queryClient]);
+  }, [initialProfile, queryClient]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
-      isAuthenticated: Boolean(user?.accessToken),
+      isAuthenticated: Boolean(user && hasToken),
       isSessionReady,
       async login(payload) {
         try {
-          const authUser = await loginRequest(payload);
-
-          // Never reuse server-state cached under a previous authenticated identity.
+          const authResponse = await loginRequest(payload);
           queryClient.clear();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(authUser));
-          setUser(authUser);
-          setSessionReady(true);
-          message.success(t('toast.auth.welcome', { name: authUser.fullName || authUser.username }));
+          setAccessToken(authResponse.accessToken);
+          setHasToken(true);
+          const profile = storeProfile(authResponse);
+          setUser(profile);
         } catch (error) {
-          message.error(getErrorMessage(error));
+          message.error(getErrorMessage(error, t('errors.api.badCredentials')));
+          throw error;
+        }
+      },
+      async changePassword(payload) {
+        try {
+          const authResponse = await changePasswordRequest(payload);
+          setAccessToken(authResponse.accessToken);
+          setHasToken(true);
+          const profile = storeProfile(authResponse);
+          setUser(profile);
+          message.success(t('auth.changePassword.success'));
+        } catch (error) {
+          message.error(getErrorMessage(error, t('common.somethingWentWrong')));
           throw error;
         }
       },
       logout() {
-        localStorage.removeItem(STORAGE_KEY);
-
-        // Query keys are domain-scoped, so authenticated server-state must be
-        // removed whenever the browser session changes identity.
+        void logoutSession().catch(() => {});
+        setAccessToken(null);
+        setHasToken(false);
+        localStorage.removeItem(AUTH_STORAGE_KEY);
         queryClient.clear();
         setUser(null);
-        setSessionReady(true);
       },
     }),
-    [isSessionReady, message, queryClient, t, user],
+    [hasToken, isSessionReady, message, queryClient, t, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -145,10 +203,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-
   if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
+    throw new Error('useAuth must be used inside AuthProvider');
   }
-
   return context;
 }

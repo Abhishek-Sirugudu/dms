@@ -9,7 +9,7 @@ public record TeamMemberCreateRequest(
     @NotBlank String username,
     @NotBlank String fullName,
     @NotBlank
-    @Size(min = 8, message = "Password must be at least 8 characters")
+    @Size(min = 12, message = "Password must be at least 12 characters")
     String password,
     @NotEmpty Set<String> roles,
     boolean active

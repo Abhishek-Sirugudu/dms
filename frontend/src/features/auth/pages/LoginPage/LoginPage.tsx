@@ -15,6 +15,9 @@ import {
   type DemoAccount,
 } from './demoAccounts';
 
+const DEFAULT_TENANT_CODE =
+  (import.meta.env.VITE_DEFAULT_TENANT_CODE ?? '').trim() || (HAS_DEMO_SHORTCUTS ? 'demo' : '');
+
 export function LoginPage() {
   const { t } = useTranslation();
   const [submitting, setSubmitting] = useState(false);
@@ -24,6 +27,7 @@ export function LoginPage() {
 
   const selectDemoAccount = (account: DemoAccount) => {
     form.setFieldsValue({
+      tenantCode: DEFAULT_TENANT_CODE || 'demo',
       username: account.username,
       password: account.password,
     });
@@ -53,10 +57,13 @@ export function LoginPage() {
           <Form
             form={form}
             layout="vertical"
-            initialValues={HAS_DEMO_SHORTCUTS && DEFAULT_DEMO_ACCOUNT ? {
-              username: DEFAULT_DEMO_ACCOUNT.username,
-              password: DEFAULT_DEMO_ACCOUNT.password,
-            } : undefined}
+            initialValues={{
+              ...(DEFAULT_TENANT_CODE ? { tenantCode: DEFAULT_TENANT_CODE } : {}),
+              ...(HAS_DEMO_SHORTCUTS && DEFAULT_DEMO_ACCOUNT ? {
+                username: DEFAULT_DEMO_ACCOUNT.username,
+                password: DEFAULT_DEMO_ACCOUNT.password,
+              } : {}),
+            }}
             onFinish={async (values) => {
               setSubmitting(true);
               try {
@@ -66,6 +73,14 @@ export function LoginPage() {
               }
             }}
           >
+            <Form.Item label={t('login.tenantCode')} name="tenantCode">
+              <Input
+                autoComplete="organization"
+                placeholder={t('login.tenantCodePlaceholder')}
+                size="large"
+              />
+            </Form.Item>
+
             <Form.Item label={t('login.username')} name="username" rules={[{ required: true }]}>
               <Input
                 autoComplete="username"

@@ -146,10 +146,10 @@ class BootstrapAndDemoGuardTest {
         AppUser existingSales = AppUser.builder().id(2L).username("sale").passwordHash("original-sales-hash").tenantId(1L).active(true).build();
         AppUser existingAccountant = AppUser.builder().id(3L).username("accountant").passwordHash("original-acc-hash").tenantId(1L).active(true).build();
         AppUserRepository users = mock(AppUserRepository.class);
-        when(users.findByUsername("owner")).thenReturn(Optional.of(existingOwner));
-        when(users.findByUsername("sale")).thenReturn(Optional.of(existingSales));
-        when(users.findByUsername("accountant")).thenReturn(Optional.of(existingAccountant));
-        when(users.findByUsername("warehouse")).thenReturn(Optional.empty());
+        when(users.findByTenantIdAndUsernameIgnoreCase(1L, "owner")).thenReturn(Optional.of(existingOwner));
+        when(users.findByTenantIdAndUsernameIgnoreCase(1L, "sale")).thenReturn(Optional.of(existingSales));
+        when(users.findByTenantIdAndUsernameIgnoreCase(1L, "accountant")).thenReturn(Optional.of(existingAccountant));
+        when(users.findByTenantIdAndUsernameIgnoreCase(1L, "warehouse")).thenReturn(Optional.empty());
 
         ProductRepository products = mock(ProductRepository.class);
         when(products.countByTenantIdAndDeletedAtIsNull(1L)).thenReturn(1L);

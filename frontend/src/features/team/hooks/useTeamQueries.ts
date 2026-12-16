@@ -9,6 +9,7 @@ import {
   fetchTeamMembers,
   fetchTeamPermissions,
   fetchTeamRoles,
+  resetTeamMemberPassword,
   updateTeamMember,
   updateTeamRole,
 } from '../api/teamService';
@@ -122,6 +123,18 @@ export function useDeactivateTeamMember() {
     mutationFn: (userId: number) => deactivateTeamMember(userId),
     onSuccess: async () => {
       message.success(t('toast.team.memberDeactivated'));
+      await queryClient.invalidateQueries({ queryKey: queryKeys.teamMembers });
+    },
+    onError,
+  });
+}
+
+export function useResetTeamMemberPassword() {
+  const { queryClient, onError } = useMutationFeedback();
+
+  return useMutation({
+    mutationFn: (userId: number) => resetTeamMemberPassword(userId),
+    onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.teamMembers });
     },
     onError,

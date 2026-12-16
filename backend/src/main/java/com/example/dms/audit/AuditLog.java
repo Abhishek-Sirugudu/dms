@@ -40,6 +40,10 @@ public class AuditLog {
     @Column(columnDefinition = "text")
     private String newValue;
 
+    private String ipAddress;
+
+    private String userAgent;
+
     private Instant createdAt;
 
     @PrePersist

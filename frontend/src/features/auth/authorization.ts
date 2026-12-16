@@ -27,6 +27,7 @@ export type Permission = typeof PERMISSIONS[keyof typeof PERMISSIONS];
 type RoutePermission = Permission | Permission[];
 
 export const NO_WORKSPACE_PATH = '/no-access';
+export const CHANGE_PASSWORD_PATH = '/change-password';
 
 const ORDER_FINANCIAL_PERMISSIONS: Permission[] = [
   PERMISSIONS.DEBT_VIEW,
@@ -132,8 +133,16 @@ export function canViewProductFinancials(user: AuthUser | null | undefined) {
 export function canAccessPath(user: AuthUser | null | undefined, path: string) {
   const normalizedPath = normalizePath(path);
 
+  if (normalizedPath === CHANGE_PASSWORD_PATH) {
+    return Boolean(user?.userId);
+  }
+
+  if (user?.mustChangePassword) {
+    return false;
+  }
+
   if (normalizedPath === NO_WORKSPACE_PATH) {
-    return Boolean(user?.accessToken);
+    return Boolean(user?.userId);
   }
 
   const requiredPermission = ROUTE_PERMISSIONS[normalizedPath];
@@ -144,8 +153,12 @@ export function canAccessPath(user: AuthUser | null | undefined, path: string) {
 }
 
 export function firstAuthorizedPath(user: AuthUser | null | undefined) {
+  if (user?.mustChangePassword) {
+    return CHANGE_PASSWORD_PATH;
+  }
+
   return DEFAULT_AUTHORIZED_PATHS.find((path) => canAccessPath(user, path))
-    ?? (user?.accessToken ? NO_WORKSPACE_PATH : '/login');
+    ?? (user?.userId ? NO_WORKSPACE_PATH : '/login');
 }
 
 function normalizePath(path: string) {

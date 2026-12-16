@@ -67,7 +67,14 @@ app:
   jwt:
     secret: ${APP_JWT_SECRET:}
     secret-previous: ${APP_JWT_SECRET_PREVIOUS:}
-    minutes: ${APP_JWT_MINUTES:180}
+    minutes: ${APP_JWT_MINUTES:15}
+    refresh-days: ${APP_JWT_REFRESH_DAYS:14}
+  auth:
+    login-max-attempts: ${APP_AUTH_LOGIN_MAX_ATTEMPTS:5}
+    login-window-minutes: ${APP_AUTH_LOGIN_WINDOW_MINUTES:15}
+    login-lockout-minutes: ${APP_AUTH_LOGIN_LOCKOUT_MINUTES:15}
+    refresh-cookie-name: ${APP_AUTH_REFRESH_COOKIE_NAME:dms_refresh_token}
+    refresh-cookie-secure: ${APP_AUTH_REFRESH_COOKIE_SECURE:true}
   queue:
     notifications: ${APP_NOTIFICATION_QUEUE:dms.notifications}
   messaging:

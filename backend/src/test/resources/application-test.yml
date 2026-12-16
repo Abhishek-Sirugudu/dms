@@ -1,6 +1,8 @@
 app:
   jwt:
     secret: dms-lite-test-only-secret-key-at-least-32-bytes
+  auth:
+    refresh-cookie-secure: false
   demo:
     password: Demo@2026
   bootstrap:

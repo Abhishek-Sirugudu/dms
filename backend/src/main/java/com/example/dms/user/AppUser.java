@@ -31,7 +31,6 @@ public class AppUser {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true)
     private String username;
 
     private String passwordHash;
@@ -45,6 +44,10 @@ public class AppUser {
     @Column(nullable = false)
     @Builder.Default
     private boolean mustChangePassword = false;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private long tokenVersion = 0L;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(

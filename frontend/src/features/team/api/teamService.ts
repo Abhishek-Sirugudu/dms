@@ -43,3 +43,9 @@ export async function updateTeamMember(userId: number, payload: TeamMemberUpdate
 export async function deactivateTeamMember(userId: number) {
   return unwrapResponse<TeamMember>(apiClient.delete(`/team/members/${userId}`));
 }
+
+export async function resetTeamMemberPassword(userId: number) {
+  return unwrapResponse<{ userId: number; username: string; temporaryPassword: string }>(
+    apiClient.post(`/team/members/${userId}/reset-password`),
+  );
+}

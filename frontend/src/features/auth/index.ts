@@ -2,12 +2,15 @@
   AuthProvider,
   useAuth,
 } from './hooks/useAuth';
+export { ChangePasswordPage } from './pages/ChangePasswordPage';
 export { LoginPage } from './pages/LoginPage';
 export type {
   AuthUser,
+  ChangePasswordPayload,
   LoginPayload,
 } from './types/auth.types';
 export {
+  CHANGE_PASSWORD_PATH,
   canAccessPath,
   canViewCustomerBalance,
   canViewInvoiceReceivableState,

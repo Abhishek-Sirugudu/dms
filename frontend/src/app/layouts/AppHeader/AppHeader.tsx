@@ -2,6 +2,7 @@ import {
   BellOutlined,
   DownOutlined,
   GlobalOutlined,
+  KeyOutlined,
   LogoutOutlined,
   MenuOutlined,
   PlusOutlined,
@@ -183,6 +184,12 @@ export function AppHeader({ onOpenNavigation }: AppHeaderProps) {
           trigger={['click']}
           menu={{
             items: [
+              {
+                key: 'change-password',
+                icon: <KeyOutlined />,
+                label: t('app.header.changePassword'),
+                onClick: () => navigate('/change-password'),
+              },
               {
                 key: 'logout',
                 icon: <LogoutOutlined />,

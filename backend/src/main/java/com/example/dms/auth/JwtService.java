@@ -114,6 +114,7 @@ public class JwtService {
             .subject(appUser.getUsername())
             .claim("tenantId", appUser.getTenantId())
             .claim("userId", appUser.getId())
+            .claim("tokenVersion", appUser.getTokenVersion())
             .issuedAt(Date.from(now))
             .expiration(Date.from(now.plusSeconds(minutes * 60)))
             .signWith(key())

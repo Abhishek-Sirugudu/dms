@@ -1,4 +1,4 @@
-import { Form, Tabs } from 'antd';
+import { Form, Modal, Tabs, Typography } from 'antd';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../../../../components/common/PageHeader';
@@ -10,6 +10,7 @@ import {
   useDeactivateTeamMember,
   useDeleteTeamRole,
   useReactivateTeamMember,
+  useResetTeamMemberPassword,
   useTeamMembers,
   useTeamPermissions,
   useTeamRoles,
@@ -44,6 +45,7 @@ export function TeamPage() {
   const updateMember = useUpdateTeamMember();
   const deactivateMember = useDeactivateTeamMember();
   const reactivateMember = useReactivateTeamMember();
+  const resetMemberPassword = useResetTeamMemberPassword();
   const createRole = useCreateTeamRole();
   const updateRole = useUpdateTeamRole();
   const deleteRole = useDeleteTeamRole();
@@ -52,6 +54,7 @@ export function TeamPage() {
   const [roleDrawerMode, setRoleDrawerMode] = useState<RoleDrawerMode>('create');
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
   const [selectedRole, setSelectedRole] = useState<RoleOption | null>(null);
+  const [resetResult, setResetResult] = useState<{ username: string; temporaryPassword: string } | null>(null);
 
   const members = useMemo(() => newestFirst(membersQuery.data ?? []), [membersQuery.data]);
   const roles = useMemo(() => newestFirst(rolesQuery.data ?? []), [rolesQuery.data]);
@@ -201,8 +204,14 @@ export function TeamPage() {
                 deactivatingMemberId={deactivateMember.variables}
                 isReactivating={reactivateMember.isPending}
                 reactivatingMemberId={reactivateMember.variables?.userId}
+                isResettingPassword={resetMemberPassword.isPending}
+                resettingMemberId={resetMemberPassword.variables}
                 onCreate={openCreateMemberDrawer}
                 onEdit={openEditMemberDrawer}
+                onResetPassword={async (member) => {
+                  const res = await resetMemberPassword.mutateAsync(member.id);
+                  setResetResult({ username: res.username, temporaryPassword: res.temporaryPassword });
+                }}
                 onDeactivate={(memberId) => deactivateMember.mutate(memberId)}
                 onReactivate={handleReactivateMember}
                 onRetry={() => {
@@ -257,6 +266,25 @@ export function TeamPage() {
         onClose={closeRoleDrawer}
         onSubmit={handleRoleSubmit}
       />
+
+      <Modal
+        title={t('team.members.tempPasswordModalTitle')}
+        open={Boolean(resetResult)}
+        onOk={() => setResetResult(null)}
+        onCancel={() => setResetResult(null)}
+        cancelButtonProps={{ style: { display: 'none' } }}
+      >
+        {resetResult ? (
+          <div style={{ display: 'grid', gap: 8 }}>
+            <Typography.Text>
+              {t('team.members.tempPasswordModalHint', { username: resetResult.username })}
+            </Typography.Text>
+            <Typography.Text code copyable strong>
+              {resetResult.temporaryPassword}
+            </Typography.Text>
+          </div>
+        ) : null}
+      </Modal>
     </div>
   );
 }

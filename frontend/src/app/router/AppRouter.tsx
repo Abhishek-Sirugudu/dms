@@ -11,6 +11,7 @@ import {
   useLocation,
 } from 'react-router-dom';
 import {
+  CHANGE_PASSWORD_PATH,
   NO_WORKSPACE_PATH,
   canAccessPath,
   firstAuthorizedPath,
@@ -19,6 +20,10 @@ import {
 import { useTranslation } from 'react-i18next';
 import { ProtectedRoute } from './ProtectedRoute';
 import { PublicRoute } from './PublicRoute';
+
+const ChangePasswordPage = lazy(() => import('../../features/auth').then((module) => ({
+  default: module.ChangePasswordPage,
+})));
 
 const AIHistoryPage = lazy(() => import('../../features/help').then((module) => ({
   default: module.AIHistoryPage,
@@ -122,6 +127,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <RootRedirect /> },
       { path: NO_WORKSPACE_PATH.slice(1), element: <NoWorkspacePage /> },
+      { path: CHANGE_PASSWORD_PATH.slice(1), element: routeElement(<ChangePasswordPage />) },
       { path: 'dashboard', element: routeElement(<DashboardPage />) },
       { path: 'sales-orders', element: routeElement(<SalesOrdersPage />) },
       { path: 'sales-orders/new', element: routeElement(<CreateSalesOrderPage />) },

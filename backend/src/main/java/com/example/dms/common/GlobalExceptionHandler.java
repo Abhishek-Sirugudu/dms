@@ -1,5 +1,6 @@
 package com.example.dms.common;
 
+import com.example.dms.auth.LoginLockedException;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,6 +59,15 @@ public class GlobalExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
             .body(ApiResponse.error("Bad credentials"));
+    }
+
+    @ExceptionHandler(LoginLockedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleLoginLockedException(
+        LoginLockedException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+            .header("Retry-After", String.valueOf(exception.getRetryAfterSeconds()))
+            .body(ApiResponse.error(exception.getMessage()));
     }
 
     @ExceptionHandler(ConcurrencyFailureException.class)

@@ -77,4 +77,9 @@ public class TeamController {
     public ApiResponse<TeamMemberResponse> deactivateMember(@PathVariable Long id) {
         return ApiResponse.ok(teamService.deactivateMember(id));
     }
+
+    @PostMapping("/members/{id}/reset-password")
+    public ApiResponse<ResetPasswordResponse> resetMemberPassword(@PathVariable Long id) {
+        return ApiResponse.ok(teamService.resetMemberPassword(id));
+    }
 }

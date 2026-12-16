@@ -52,20 +52,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String username = claims.getSubject();
             Long claimTenantId = claims.get("tenantId", Long.class);
             Long claimUserId = claims.get("userId", Long.class);
-            if (username == null || username.isBlank() || claimTenantId == null || claimUserId == null) {
+            Long claimTokenVersion = claims.get("tokenVersion", Long.class);
+            if (username == null
+                || username.isBlank()
+                || claimTenantId == null
+                || claimUserId == null
+                || claimTokenVersion == null) {
                 return false;
             }
 
-            AppUser appUser = appUserRepository.findByUsername(username).orElse(null);
+            AppUser appUser = appUserRepository
+                .findByTenantIdAndUsernameIgnoreCase(claimTenantId, username)
+                .orElse(null);
             if (appUser == null
                 || !appUser.isActive()
                 || appUser.getTenantId() == null
                 || !Objects.equals(claimTenantId, appUser.getTenantId())
-                || !Objects.equals(claimUserId, appUser.getId())) {
+                || !Objects.equals(claimUserId, appUser.getId())
+                || !Objects.equals(claimTokenVersion, appUser.getTokenVersion())) {
                 return false;
             }
 
-            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+            UserDetails userDetails = userDetailsService.toUserDetails(appUser);
             if (!userDetails.isEnabled()) {
                 return false;
             }

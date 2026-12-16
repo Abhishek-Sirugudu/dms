@@ -22,6 +22,10 @@ public class DmsUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) {
         AppUser user = users.findByUsername(username)
             .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        return toUserDetails(user);
+    }
+
+    public UserDetails toUserDetails(AppUser user) {
         var authorities = user.getRoles().stream()
             .flatMap(role -> role.getPermissions().stream())
             .map(Permission::getName)

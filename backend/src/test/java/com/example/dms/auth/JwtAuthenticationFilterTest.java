@@ -62,14 +62,37 @@ class JwtAuthenticationFilterTest {
         DmsUserDetailsService userDetailsService = mock(DmsUserDetailsService.class);
         JwtAuthenticationFilter filter = new JwtAuthenticationFilter(jwtService, userDetailsService, userRepository);
 
-        AppUser dbUser = AppUser.builder().id(10L).tenantId(1L).username("owner").active(true).build();
-        when(userRepository.findByUsername("owner")).thenReturn(Optional.of(dbUser));
+        AppUser dbUser = AppUser.builder().id(10L).tenantId(1L).username("owner").active(true).tokenVersion(0L).build();
+        when(userRepository.findByTenantIdAndUsernameIgnoreCase(1L, "owner")).thenReturn(Optional.of(dbUser));
 
-        AppUser forgedClaimsUser = AppUser.builder().id(10L).tenantId(99L).username("owner").active(true).build();
+        AppUser forgedClaimsUser = AppUser.builder().id(10L).tenantId(99L).username("owner").active(true).tokenVersion(0L).build();
         String mismatchedToken = jwtService.token(forgedClaimsUser);
 
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/products");
         request.addHeader("Authorization", "Bearer " + mismatchedToken);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, new MockFilterChain());
+
+        assertThat(response.getStatus()).isEqualTo(401);
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    }
+
+    @Test
+    void rejectsTokenWhenTokenVersionIsStale() throws Exception {
+        JwtService jwtService = createJwtService();
+        AppUserRepository userRepository = mock(AppUserRepository.class);
+        DmsUserDetailsService userDetailsService = mock(DmsUserDetailsService.class);
+        JwtAuthenticationFilter filter = new JwtAuthenticationFilter(jwtService, userDetailsService, userRepository);
+
+        AppUser dbUser = AppUser.builder().id(10L).tenantId(2L).username("owner").active(true).tokenVersion(2L).build();
+        when(userRepository.findByTenantIdAndUsernameIgnoreCase(2L, "owner")).thenReturn(Optional.of(dbUser));
+
+        AppUser staleTokenUser = AppUser.builder().id(10L).tenantId(2L).username("owner").active(true).tokenVersion(1L).build();
+        String staleToken = jwtService.token(staleTokenUser);
+
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/products");
+        request.addHeader("Authorization", "Bearer " + staleToken);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         filter.doFilter(request, response, new MockFilterChain());
@@ -85,9 +108,9 @@ class JwtAuthenticationFilterTest {
         DmsUserDetailsService userDetailsService = mock(DmsUserDetailsService.class);
         JwtAuthenticationFilter filter = new JwtAuthenticationFilter(jwtService, userDetailsService, userRepository);
 
-        AppUser dbUser = AppUser.builder().id(10L).tenantId(2L).username("owner").active(true).build();
-        when(userRepository.findByUsername("owner")).thenReturn(Optional.of(dbUser));
-        when(userDetailsService.loadUserByUsername("owner")).thenReturn(
+        AppUser dbUser = AppUser.builder().id(10L).tenantId(2L).username("owner").active(true).tokenVersion(1L).build();
+        when(userRepository.findByTenantIdAndUsernameIgnoreCase(2L, "owner")).thenReturn(Optional.of(dbUser));
+        when(userDetailsService.toUserDetails(dbUser)).thenReturn(
             User.withUsername("owner")
                 .password("hash")
                 .authorities(List.of(new SimpleGrantedAuthority("PRODUCT_VIEW")))
@@ -116,7 +139,7 @@ class JwtAuthenticationFilterTest {
         JwtService jwtService = new JwtService(new MockEnvironment().withProperty("spring.profiles.active", "test"));
         ReflectionTestUtils.setField(jwtService, "secret", "dms-lite-test-only-secret-key-at-least-32-bytes");
         ReflectionTestUtils.setField(jwtService, "previousSecret", "");
-        ReflectionTestUtils.setField(jwtService, "minutes", 60L);
+        ReflectionTestUtils.setField(jwtService, "minutes", 15L);
         return jwtService;
     }
 }

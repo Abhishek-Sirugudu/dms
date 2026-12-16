@@ -38,7 +38,10 @@ class SalesOrderConfirmConcurrencyTest {
     @BeforeEach
     void setUp() {
         cleanup();
-        jdbcTemplate.update("insert into tenants(id, name, active) values (?, 'Concurrency Tenant', true) on conflict do nothing", TENANT_ID);
+        jdbcTemplate.update(
+            "insert into tenants(id, name, tenant_code, active) values (?, 'Concurrency Tenant', 'conc-tenant', true) on conflict do nothing",
+            TENANT_ID
+        );
         jdbcTemplate.update("insert into warehouses(id, tenant_id, name) values (?, ?, 'Main') on conflict do nothing", WAREHOUSE_ID, TENANT_ID);
         jdbcTemplate.update(
             "insert into customers(id, tenant_id, name, credit_limit, payment_term_days, active) values (?, ?, 'Concurrent Customer', 0, 14, true) on conflict do nothing",

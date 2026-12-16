@@ -1,6 +1,7 @@
 import {
   CheckCircleOutlined,
   EditOutlined,
+  KeyOutlined,
   PlusOutlined,
   StopOutlined,
   UserOutlined,
@@ -33,8 +34,11 @@ interface MembersTableProps {
   deactivatingMemberId?: number;
   isReactivating: boolean;
   reactivatingMemberId?: number;
+  isResettingPassword?: boolean;
+  resettingMemberId?: number;
   onCreate: () => void;
   onEdit: (member: TeamMember) => void;
+  onResetPassword: (member: TeamMember) => void;
   onDeactivate: (memberId: number) => void;
   onReactivate: (member: TeamMember) => void;
   onRetry: () => void;
@@ -49,8 +53,11 @@ export function MembersTable({
   deactivatingMemberId,
   isReactivating,
   reactivatingMemberId,
+  isResettingPassword,
+  resettingMemberId,
   onCreate,
   onEdit,
+  onResetPassword,
   onDeactivate,
   onReactivate,
   onRetry,
@@ -134,7 +141,7 @@ export function MembersTable({
             {
               title: t('common.actions'),
               fixed: 'right',
-              width: 120,
+              width: 150,
               render: (_, record) => (!record.manageable ? (
                 <Typography.Text type="secondary">{t('common.protected')}</Typography.Text>
               ) : (
@@ -147,6 +154,21 @@ export function MembersTable({
                       onClick={() => onEdit(record)}
                     />
                   </Tooltip>
+                  <Popconfirm
+                    title={t('team.members.resetPasswordTitle')}
+                    description={t('team.members.resetPasswordDescription', { username: record.username })}
+                    okText={t('team.members.resetPasswordConfirm')}
+                    onConfirm={() => onResetPassword(record)}
+                  >
+                    <Tooltip title={t('team.members.resetPassword')}>
+                      <Button
+                        type="text"
+                        icon={<KeyOutlined />}
+                        loading={Boolean(isResettingPassword) && resettingMemberId === record.id}
+                        aria-label={`${t('team.members.resetPassword')} ${record.username}`}
+                      />
+                    </Tooltip>
+                  </Popconfirm>
                   {record.active ? (
                     <Popconfirm
                       title={t('team.members.deactivateTitle')}

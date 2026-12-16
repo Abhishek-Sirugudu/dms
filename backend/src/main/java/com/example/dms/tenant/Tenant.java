@@ -1,5 +1,6 @@
 package com.example.dms.tenant;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -25,6 +26,9 @@ public class Tenant {
     private Long id;
 
     private String name;
+
+    @Column(name = "tenant_code", nullable = false)
+    private String tenantCode;
 
     private boolean active;
 }

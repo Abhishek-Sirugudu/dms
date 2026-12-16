@@ -9,6 +9,8 @@ public class BootstrapProperties {
 
     private String tenantName;
 
+    private String tenantCode;
+
     private String ownerUsername;
 
     private String ownerPassword;
@@ -19,6 +21,14 @@ public class BootstrapProperties {
 
     public void setTenantName(String tenantName) {
         this.tenantName = tenantName;
+    }
+
+    public String getTenantCode() {
+        return tenantCode;
+    }
+
+    public void setTenantCode(String tenantCode) {
+        this.tenantCode = tenantCode;
     }
 
     public String getOwnerUsername() {

@@ -92,8 +92,8 @@ export function TeamMemberDrawer({
           name="password"
           extra={selectedMember ? t('team.drawer.newPasswordHint') : undefined}
           rules={selectedMember
-            ? [{ min: 8, message: t('team.drawer.passwordRequired') }]
-            : [{ required: true, min: 8, message: t('team.drawer.passwordRequired') }]}
+            ? [{ min: 12, message: t('team.drawer.passwordRequired') }]
+            : [{ required: true, min: 12, message: t('team.drawer.passwordRequired') }]}
         >
           <Input.Password placeholder={t('team.drawer.passwordPlaceholder')} autoComplete="new-password" />
         </Form.Item>

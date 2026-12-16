@@ -53,7 +53,13 @@ public class SeedDataRunner implements CommandLineRunner {
         Tenant tenant = tenants.findAll()
             .stream()
             .findFirst()
-            .orElseGet(() -> tenants.save(Tenant.builder().name("Demo Distributor").active(true).build()));
+            .orElseGet(() -> tenants.save(
+                Tenant.builder()
+                    .name("Demo Distributor")
+                    .tenantCode("demo")
+                    .active(true)
+                    .build()
+            ));
 
         ensureDemoUser(DemoAccessPolicy.OWNER_USERNAME, "Owner", tenant.getId(), systemRoles.ownerRole());
         ensureDemoUser(DemoAccessPolicy.SALES_USERNAME, "Sales", tenant.getId(), systemRoles.salesRole());
@@ -83,8 +89,7 @@ public class SeedDataRunner implements CommandLineRunner {
     }
 
     private void retireLegacyWarehouseDemoUser(Long tenantId) {
-        users.findByUsername(DemoAccessPolicy.RETIRED_WAREHOUSE_USERNAME)
-            .filter(user -> tenantId.equals(user.getTenantId()))
+        users.findByTenantIdAndUsernameIgnoreCase(tenantId, DemoAccessPolicy.RETIRED_WAREHOUSE_USERNAME)
             .filter(AppUser::isActive)
             .ifPresent(user -> {
                 user.setActive(false);
@@ -93,7 +98,7 @@ public class SeedDataRunner implements CommandLineRunner {
     }
 
     private void ensureDemoUser(String username, String fullName, Long tenantId, Role role) {
-        AppUser existing = users.findByUsername(username).orElse(null);
+        AppUser existing = users.findByTenantIdAndUsernameIgnoreCase(tenantId, username).orElse(null);
         if (existing != null) {
             return;
         }
